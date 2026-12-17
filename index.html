@@ -20,6 +20,9 @@
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
     <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
 
+    <!-- LZ-String để nén dữ liệu bài làm khi gửi lên Google Apps Script / URL xem lại bài -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -344,7 +347,7 @@
             Luyện viết bài nói VSTEP
         </h1>
 
-        <div class="hidden sm:flex items-center gap-2 border border-white/40 bg-white/10 text-white font-semibold py-1.5 px-4 rounded-full text-[13px] tracking-wide">
+        <div id="header-badge" class="hidden sm:flex items-center gap-2 border border-white/40 bg-white/10 text-white font-semibold py-1.5 px-4 rounded-full text-[13px] tracking-wide">
             BÀI VIẾT · 6 BÀI
         </div>
     </header>
@@ -454,7 +457,7 @@ Which option do you think is the best? Why?</p>
 
                 <!-- Header khu vực viết bài -->
                 <div class="mb-4">
-                    <h2 class="text-[17px] sm:text-[18px] font-bold uppercase tracking-wide text-tc-textPrimary flex items-center gap-2">
+                    <h2 id="writing-panel-heading" class="text-[17px] sm:text-[18px] font-bold uppercase tracking-wide text-tc-textPrimary flex items-center gap-2">
                         <i class="ph-fill ph-pencil-simple-line text-tc-primary text-[20px]"></i>
                         BÀI VIẾT CỦA BẠN
                     </h2>
@@ -546,7 +549,7 @@ Which option do you think is the best? Why?</p>
                 <div id="empty-submitted-box" class="hidden flex-1 flex-col items-center justify-center border border-tc-border bg-tc-bg/70 rounded-2xl p-8 text-center animate-fade-in">
                     <i class="ph ph-file-dashed text-4xl text-tc-textSecondary mb-3"></i>
                     <h3 class="text-[16px] font-bold text-tc-textPrimary mb-1">Bài viết này chưa có nội dung</h3>
-                    <p class="text-[13.5px] text-tc-textSecondary max-w-md">
+                    <p id="empty-submitted-desc" class="text-[13.5px] text-tc-textSecondary max-w-md">
                         Bạn đã hoàn tất lượt nộp bài nhưng chưa viết nội dung cho đề này. Hãy chuyển sang các bài đã viết để xem chi tiết sửa lỗi.
                     </p>
                 </div>
@@ -671,9 +674,9 @@ Which option do you think is the best? Why?</p>
                     <div id="writing-completed-area" class="hidden flex-col items-end text-right">
                         <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 text-white font-bold text-[13.5px] uppercase tracking-wide shadow-sm">
                             <i class="ph-fill ph-check-circle text-[17px]"></i>
-                            <span>ĐÃ SỬA BÀI THÀNH CÔNG</span>
+                            <span id="writing-completed-badge-text">ĐÃ SỬA BÀI THÀNH CÔNG</span>
                         </div>
-                        <p class="text-[12.5px] text-tc-textSecondary mt-1.5">
+                        <p id="writing-completed-desc" class="text-[12.5px] text-tc-textSecondary mt-1.5">
                             Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.
                         </p>
                     </div>
@@ -689,7 +692,7 @@ Which option do you think is the best? Why?</p>
                 type="text"
                 id="student-name-input"
                 placeholder="HỌ VÀ TÊN CỦA BẠN..."
-                class="interactive-orange editor-selectable w-full sm:w-[270px] px-4 py-2.5 bg-tc-surface border border-tc-orangeBorder rounded-2xl text-[14px] font-medium text-tc-textPrimary placeholder:text-tc-textSecondary/80 placeholder:uppercase placeholder:tracking-wide transition-all"
+                class="interactive-orange editor-selectable w-full sm:w-[270px] px-4 py-2.5 bg-tc-surface border border-tc-orangeBorder rounded-2xl text-[14px] font-medium text-tc-textPrimary placeholder:text-tc-textSecondary/80 placeholder:uppercase placeholder:tracking-wide transition-all disabled:bg-gray-100 disabled:text-gray-600"
             />
             <button
                 id="btn-submit-all-writings"
@@ -745,7 +748,7 @@ Which option do you think is the best? Why?</p>
                 <button type="button" onclick="toggleModal('confirmWritingModal')" class="text-tc-textSecondary hover:text-tc-textPrimary"><i class="ph ph-x text-xl"></i></button>
             </div>
             <div id="confirmWritingMessage" class="p-6 text-tc-textBody text-[14.5px] leading-relaxed">
-                Bạn chỉ có một lần nộp bài duy nhất. Toàn bộ các bài đã viết sẽ được AI sửa lỗi cùng lúc và khóa chỉnh sửa. Bạn có chắc chắn muốn nộp bài không?
+                Bạn chỉ có một lần nộp bài duy nhất. Toàn bộ các bài đã viết sẽ được AI sửa lỗi cùng lúc, khóa chỉnh sửa và gửi kết quả về email cho giáo viên. Bạn có chắc chắn muốn nộp bài không?
             </div>
             <div class="p-4 border-t border-tc-borderSoft flex flex-wrap justify-end gap-2.5">
                 <button type="button" onclick="toggleModal('confirmWritingModal')" class="interactive-orange px-4 py-2.5 rounded-xl bg-tc-surface border border-tc-border text-tc-textBody text-[14px] font-semibold hover:bg-tc-orangePale transition-all">
@@ -760,9 +763,14 @@ Which option do you think is the best? Why?</p>
 
     <script>
         // =====================================================================
+        // WEB APP URL CỦA GOOGLE APPS SCRIPT ĐỂ GỬI BÀI VỀ EMAIL GIÁO VIÊN
+        // =====================================================================
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzpmM0nl89TF31CeC5RYizNiSpFzU-oSyamxiIXDqg_fHLeO4d1GYIFNglL7vD9B6fu/exec";
+
+        // =====================================================================
         // CẤU HÌNH ENDPOINT AI SỬA BÀI
-        // - Để trống "" khi chạy thử trong môi trường Canvas
-        // - Dán link Cloudflare Worker (https://...workers.dev) vào giữa cặp ngoặc kép bên dưới
+        // - Để trống "" khi chạy trong môi trường Canvas để dùng Gemini API tự động
+        // - Dán Web App URL từ Code.gs khi triển khai ra ngoài hosting / GitHub Pages
         // =====================================================================
         const AI_CORRECTION_API_URL = "https://luyenvietbainoivstepb1.hoangtiendat999x.workers.dev/";
         // =====================================================================
@@ -805,6 +813,10 @@ Which option do you think is the best? Why?</p>
         }
 
         function handleExitClick() {
+            if (isReviewMode) {
+                showToast('Bạn đang ở chế độ xem lại bài nộp của học viên.', 'info');
+                return;
+            }
             showToast('Toàn bộ bài viết và kết quả sửa lỗi của bạn đã được tự động lưu trên trình duyệt.', 'info');
         }
 
@@ -845,6 +857,7 @@ Which option do you think is the best? Why?</p>
         const NOTES_LS_KEY = 'vstep_speaking_notes_v1';
         const ACTIVE_Q_LS_KEY = 'vstep_speaking_active_q_v1';
         const BATCH_SUBMITTED_LS_KEY = 'vstep_speaking_batch_submitted_v1';
+        const EMAIL_SENT_LS_KEY = 'vstep_speaking_email_sent_v1';
         const STUDENT_NAME_LS_KEY = 'vstep_speaking_student_name_v1';
         let db;
 
@@ -879,6 +892,7 @@ Which option do you think is the best? Why?</p>
         }
 
         function saveWritingToDB(qNum, dataObj, syncOnlyLS = false) {
+            if (isReviewMode) return Promise.resolve(false);
             try {
                 const allLS = JSON.parse(localStorage.getItem(WRITING_LS_KEY) || '{}');
                 allLS[qNum] = dataObj;
@@ -904,6 +918,7 @@ Which option do you think is the best? Why?</p>
         }
 
         function saveNotesToStorage(qNum, noteText, syncOnlyLS = false) {
+            if (isReviewMode) return;
             questionNotes[qNum] = noteText;
             try {
                 const allNotes = JSON.parse(localStorage.getItem(NOTES_LS_KEY) || '{}');
@@ -939,6 +954,7 @@ Which option do you think is the best? Why?</p>
         }
 
         function saveActiveQuestionToStorage(qNum) {
+            if (isReviewMode) return;
             try {
                 localStorage.setItem(ACTIVE_Q_LS_KEY, String(qNum));
             } catch (e) { /* bỏ qua */ }
@@ -1027,7 +1043,11 @@ Which option do you think is the best? Why?</p>
         const cleanTextMode = {};
         const selectedErrorIndex = {};
         let isBatchSubmitting = false;
+        let isSendingEmail = false;
         let hasBatchSubmitted = false;
+        let hasEmailSent = false;
+        let isReviewMode = false;
+        let reviewStudentName = '';
         let batchProgressText = '';
         let isEditorHydrated = false;
         let noteSaveTimeout = null;
@@ -1309,7 +1329,7 @@ Which option do you think is the best? Why?</p>
         }
 
         function persistCurrentEditorDraft(syncOnlyLS = false) {
-            if (!isEditorHydrated) return;
+            if (!isEditorHydrated || isReviewMode) return;
             const wState = getWritingState(activeQNum);
             if (hasBatchSubmitted || wState.correctionUsed || isBatchSubmitting) return;
 
@@ -1330,6 +1350,7 @@ Which option do you think is the best? Why?</p>
         }
 
         function scheduleDraftSave() {
+            if (isReviewMode) return;
             const plain = getEditorPlainText();
             updateWordCountDisplay(countWords(plain));
             // Lưu tức thì vào localStorage để không mất dữ liệu nếu tắt web đột ngột
@@ -1364,9 +1385,12 @@ Which option do you think is the best? Why?</p>
             const loadingBox = document.getElementById('ai-loading-box');
             const loadingTitle = document.getElementById('ai-loading-title');
             const emptySubmittedBox = document.getElementById('empty-submitted-box');
+            const emptySubmittedDesc = document.getElementById('empty-submitted-desc');
             const resultWrapper = document.getElementById('correction-result-wrapper');
             const viewTabs = document.getElementById('correction-view-tabs');
             const completedArea = document.getElementById('writing-completed-area');
+            const completedBadgeText = document.getElementById('writing-completed-badge-text');
+            const completedDesc = document.getElementById('writing-completed-desc');
             const autosaveHint = document.getElementById('writing-autosave-hint');
 
             if (isBatchSubmitting) {
@@ -1407,14 +1431,31 @@ Which option do you think is the best? Why?</p>
 
                 completedArea.classList.remove('hidden');
                 completedArea.classList.add('flex');
+                if (completedBadgeText) {
+                    completedBadgeText.textContent = isReviewMode ? 'BÀI NỘP CỦA HỌC VIÊN' : 'ĐÃ SỬA BÀI THÀNH CÔNG';
+                }
+                if (completedDesc) {
+                    completedDesc.textContent = isReviewMode
+                        ? 'Giáo viên có thể nhấn vào từng lỗi bên trên để xem chi tiết giải thích AI đã chấm.'
+                        : 'Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.';
+                }
 
                 updateWordCountDisplay(wState.wordCount || countWords(wState.originalText));
-                autosaveHint.textContent = 'Bài viết đã được nộp và sửa lỗi xong';
+                autosaveHint.textContent = isReviewMode
+                    ? 'Chế độ xem lại bài nộp của giáo viên'
+                    : 'Bài viết đã được nộp và sửa lỗi xong';
 
                 renderCorrectionResult(qNum);
             } else if (hasBatchSubmitted) {
                 if (subtitleEl) {
-                    subtitleEl.textContent = 'Bạn đã hoàn tất lượt nộp bài. Đề này chưa có nội dung bài viết.';
+                    subtitleEl.textContent = isReviewMode
+                        ? 'Học viên chưa viết nội dung cho đề này.'
+                        : 'Bạn đã hoàn tất lượt nộp bài. Đề này chưa có nội dung bài viết.';
+                }
+                if (emptySubmittedDesc) {
+                    emptySubmittedDesc.textContent = isReviewMode
+                        ? 'Học viên bỏ trống bài viết này khi nộp bài. Hãy chuyển sang các bài khác có dấu tích xanh để xem.'
+                        : 'Bạn đã hoàn tất lượt nộp bài nhưng chưa viết nội dung cho đề này. Hãy chuyển sang các bài đã viết để xem chi tiết sửa lỗi.';
                 }
                 editorWrapper.classList.add('hidden');
                 resultWrapper.classList.add('hidden');
@@ -1427,7 +1468,9 @@ Which option do you think is the best? Why?</p>
                 completedArea.classList.add('hidden');
                 completedArea.classList.remove('flex');
                 updateWordCountDisplay(0);
-                autosaveHint.textContent = 'Đã hoàn tất nộp bài · Không có nội dung ở bài này';
+                autosaveHint.textContent = isReviewMode
+                    ? 'Chế độ xem lại bài · Học viên bỏ trống bài này'
+                    : 'Đã hoàn tất nộp bài · Không có nội dung ở bài này';
             } else {
                 if (subtitleEl) {
                     subtitleEl.textContent = 'Hãy viết bài nói hoàn chỉnh bằng tiếng Anh. Bạn có thể chuyển qua lại giữa các bài và bấm Nộp bài 1 lần sau khi viết xong.';
@@ -1628,12 +1671,259 @@ Return valid JSON only.`;
             return list;
         }
 
+        // ================== ĐÓNG GÓI & GỬI BÀI VỀ EMAIL GIÁO VIÊN (GAS + LZ-STRING) ==================
+        function buildCompactSubmissionState(studentName) {
+            const items = {};
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const q = String(i);
+                const st = getWritingState(q);
+                const origText = (st.originalText || st.draftText || '').trim();
+                const noteText = (questionNotes[q] || st.note || '').trim();
+
+                if (!origText && !noteText && !st.correctionUsed) continue;
+
+                const entry = {};
+                if (origText) entry.o = st.originalText || st.draftText || '';
+                if (noteText) entry.n = noteText;
+                if (st.correctionUsed) {
+                    entry.u = 1;
+                    entry.c = (Array.isArray(st.corrections) ? st.corrections : []).map(item => ({
+                        s: item.sentenceId || 'S1',
+                        k: item.category === 'suggestion' ? 1 : 0,
+                        o: item.original || '',
+                        r: item.replacement || '',
+                        a: item.startOffset,
+                        b: item.endOffset,
+                        t: item.errorType || '',
+                        e: item.explanation || '',
+                        x: item.example || ''
+                    }));
+                }
+                items[q] = entry;
+            }
+            return {
+                v: 1,
+                sn: studentName || '',
+                q: items
+            };
+        }
+
+        function buildSubmissionScoreSummary() {
+            let submittedCount = 0;
+            let totalErrors = 0;
+            let totalSuggestions = 0;
+
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const q = String(i);
+                const st = getWritingState(q);
+                if (st.correctionUsed) {
+                    submittedCount++;
+                    const list = Array.isArray(st.corrections) ? st.corrections : [];
+                    list.forEach(c => {
+                        if (c.category === 'suggestion') totalSuggestions++;
+                        else totalErrors++;
+                    });
+                }
+            }
+            return `${submittedCount}/${TOTAL_QUESTIONS} bài (${totalErrors} lỗi, ${totalSuggestions} gợi ý)`;
+        }
+
+        async function sendSubmissionToTeacherEmail(studentName) {
+            if (!GAS_WEB_APP_URL) {
+                showToast('Đã sửa bài thành công! (Chưa cấu hình GAS_WEB_APP_URL để gửi email).', 'warning');
+                return false;
+            }
+
+            isSendingEmail = true;
+            updateSubmitAllButtonUI();
+
+            try {
+                const compactState = buildCompactSubmissionState(studentName);
+                const stateStringify = JSON.stringify(compactState);
+                const compressedState = LZString.compressToEncodedURIComponent(stateStringify);
+                const currentUrl = window.location.href.split('?')[0];
+                const scoreText = buildSubmissionScoreSummary();
+
+                const response = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify({
+                        studentName: studentName,
+                        scoreText: scoreText,
+                        appUrl: currentUrl,
+                        stateString: compressedState
+                    })
+                });
+                const result = await response.json();
+
+                if (result && result.status === 'success') {
+                    hasEmailSent = true;
+                    try {
+                        localStorage.setItem(EMAIL_SENT_LS_KEY, 'true');
+                    } catch (e) { /* bỏ qua */ }
+                    showToast('Thành công! Đã chấm sửa bài và gửi kết quả về email cho giáo viên.', 'success');
+                    return true;
+                } else {
+                    showToast('Đã sửa bài thành công! Có lỗi nội bộ khi gửi email, bạn có thể bấm nút Gửi lại email.', 'error');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Lỗi gửi bài về email giáo viên:', error);
+                showToast('Đã sửa bài thành công! (Không thể gửi email do kết nối mạng hoặc giới hạn trình duyệt, hãy thử bấm Gửi lại email).', 'warning');
+                return false;
+            } finally {
+                isSendingEmail = false;
+                updateSubmitAllButtonUI();
+            }
+        }
+
+        // ================== CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN QUA URL?data=... ==================
+        function checkUrlForReviewData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const compressedData = urlParams.get('data');
+            if (!compressedData) return false;
+
+            try {
+                const decompressedStr = LZString.decompressFromEncodedURIComponent(compressedData);
+                if (!decompressedStr) {
+                    throw new Error('Dữ liệu giải nén rỗng');
+                }
+                const parsed = JSON.parse(decompressedStr);
+                if (!parsed || typeof parsed !== 'object' || !parsed.q) {
+                    throw new Error('Cấu trúc dữ liệu bài nộp không hợp lệ');
+                }
+
+                isReviewMode = true;
+                hasBatchSubmitted = true;
+                hasEmailSent = true;
+                reviewStudentName = String(parsed.sn || '').trim();
+
+                let firstSubmittedQ = null;
+
+                for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                    const q = String(i);
+                    const entry = parsed.q[q];
+                    const wState = getWritingState(q);
+
+                    if (entry && typeof entry === 'object') {
+                        const origText = String(entry.o || '');
+                        const noteText = String(entry.n || '');
+                        questionNotes[q] = noteText;
+                        wState.note = noteText;
+                        wState.originalText = origText;
+                        wState.draftText = origText;
+                        wState.wordCount = countWords(origText);
+
+                        if (entry.u) {
+                            const rawCorrections = Array.isArray(entry.c) ? entry.c : [];
+                            const restoredCorrections = rawCorrections.map(item => ({
+                                sentenceId: item.s || 'S1',
+                                category: item.k === 1 ? 'suggestion' : 'error',
+                                original: String(item.o || ''),
+                                replacement: String(item.r || ''),
+                                startOffset: Number(item.a || 0),
+                                endOffset: Number(item.b || 0),
+                                errorType: String(item.t || ''),
+                                explanation: String(item.e || ''),
+                                example: String(item.x || '')
+                            }));
+
+                            // Tái tạo bài hoàn chỉnh & bài chỉ sửa lỗi bắt buộc từ originalText + corrections
+                            let rebuiltAll = '';
+                            let rebuiltErrorsOnly = '';
+                            let pos = 0;
+                            for (const c of restoredCorrections) {
+                                const unchanged = origText.slice(pos, c.startOffset);
+                                rebuiltAll += unchanged + c.replacement;
+                                rebuiltErrorsOnly += unchanged + (c.category === 'error' ? c.replacement : c.original);
+                                pos = c.endOffset;
+                            }
+                            rebuiltAll += origText.slice(pos);
+                            rebuiltErrorsOnly += origText.slice(pos);
+
+                            wState.corrections = restoredCorrections;
+                            wState.correctedText = rebuiltAll;
+                            wState.correctedErrorsOnlyText = rebuiltErrorsOnly;
+                            wState.submitted = true;
+                            wState.correctionUsed = true;
+                            correctionViewMode[q] = 'diff';
+                            cleanTextMode[q] = 'all';
+
+                            if (!firstSubmittedQ) firstSubmittedQ = q;
+                        }
+                    } else {
+                        questionNotes[q] = '';
+                    }
+                }
+
+                // Khóa giao diện & hiển thị thông tin chế độ giáo viên xem lại bài
+                if (studentNameInput) {
+                    studentNameInput.value = reviewStudentName
+                        ? `HỌC VIÊN: ${reviewStudentName}`
+                        : 'CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN';
+                    studentNameInput.disabled = true;
+                }
+                if (noteInput) {
+                    noteInput.readOnly = true;
+                    noteInput.placeholder = 'Học viên không có ghi chú cho bài này.';
+                }
+                const clearNoteBtn = document.getElementById('btn-clear-note');
+                if (clearNoteBtn) clearNoteBtn.classList.add('hidden');
+
+                const headerBadge = document.getElementById('header-badge');
+                if (headerBadge) {
+                    headerBadge.textContent = 'CHẾ ĐỘ XEM BÀI · GIÁO VIÊN';
+                }
+                const panelHeading = document.getElementById('writing-panel-heading');
+                if (panelHeading) {
+                    panelHeading.innerHTML = `<i class="ph-fill ph-exam text-tc-primary text-[20px]"></i> BÀI LÀM CỦA HỌC VIÊN${reviewStudentName ? ` · ${escapeHtml(reviewStudentName.toUpperCase())}` : ''}`;
+                }
+
+                updateSubmitAllButtonUI();
+                selectQuestion(firstSubmittedQ || '1', { skipSave: true });
+                showToast(
+                    reviewStudentName
+                        ? `Đang xem bài nộp của học viên: ${reviewStudentName}`
+                        : 'Đang mở ở chế độ xem lại bài nộp của giáo viên.',
+                    'info'
+                );
+                return true;
+            } catch (e) {
+                console.error('Lỗi khi giải nén dữ liệu bài làm:', e);
+                showToast('Đường link bị lỗi hoặc dữ liệu bị hỏng. Không thể xem lại bài!', 'error');
+                return false;
+            }
+        }
+
         function handleSubmitAllClick() {
-            if (hasBatchSubmitted) {
-                showToast('Bạn đã nộp bài rồi.', 'warning');
+            if (isReviewMode) return;
+            if (isBatchSubmitting || isSendingEmail) return;
+
+            // Nếu đã sửa AI xong nhưng gửi email lần trước bị lỗi -> cho phép bấm gửi lại email
+            if (hasBatchSubmitted && !hasEmailSent) {
+                const studentName = (studentNameInput?.value || '').trim();
+                if (!studentName) {
+                    showToast('Vui lòng nhập họ và tên của bạn để gửi email cho giáo viên!', 'warning');
+                    if (studentNameInput) studentNameInput.focus();
+                    return;
+                }
+                sendSubmissionToTeacherEmail(studentName);
                 return;
             }
-            if (isBatchSubmitting) return;
+
+            if (hasBatchSubmitted) {
+                showToast('Bạn đã nộp bài và gửi kết quả cho giáo viên rồi.', 'info');
+                return;
+            }
+
+            const studentName = (studentNameInput?.value || '').trim();
+            if (!studentName) {
+                showToast('Vui lòng nhập họ và tên của bạn trước khi nộp bài!', 'warning');
+                if (studentNameInput) studentNameInput.focus();
+                return;
+            }
 
             persistCurrentEditorDraft(false);
             const writtenQs = getWrittenPendingQuestions();
@@ -1648,9 +1938,10 @@ Return valid JSON only.`;
             const confirmMsgEl = document.getElementById('confirmWritingMessage');
             if (confirmMsgEl) {
                 confirmMsgEl.innerHTML = `
-                    <p>Bạn đã viết <strong>${writtenQs.length}/${TOTAL_QUESTIONS} bài</strong> (${escapeHtml(labels)}).</p>
+                    <p>Học viên: <strong>${escapeHtml(studentName)}</strong></p>
+                    <p class="mt-2">Bạn đã viết <strong>${writtenQs.length}/${TOTAL_QUESTIONS} bài</strong> (${escapeHtml(labels)}).</p>
                     ${missingCount > 0 ? `<p class="mt-2 text-amber-700">Lưu ý: Còn <strong>${missingCount} bài chưa viết</strong> sẽ được giữ trống sau khi nộp.</p>` : ''}
-                    <p class="mt-2">Sau khi nộp, hệ thống AI sẽ chấm sửa toàn bộ các bài đã viết cùng một lúc và khóa chỉnh sửa. Bạn có chắc chắn muốn nộp bài không?</p>
+                    <p class="mt-2">Sau khi nộp, hệ thống AI sẽ chấm sửa toàn bộ các bài đã viết, khóa chỉnh sửa và tự động gửi bài về email cho giáo viên. Bạn có chắc chắn muốn nộp bài không?</p>
                 `;
             }
 
@@ -1659,7 +1950,14 @@ Return valid JSON only.`;
 
         async function confirmAndSubmitAllWritings() {
             toggleModal('confirmWritingModal');
-            if (hasBatchSubmitted || isBatchSubmitting) return;
+            if (isReviewMode || hasBatchSubmitted || isBatchSubmitting) return;
+
+            const studentName = (studentNameInput?.value || '').trim();
+            if (!studentName) {
+                showToast('Vui lòng nhập họ và tên của bạn trước khi nộp bài!', 'warning');
+                if (studentNameInput) studentNameInput.focus();
+                return;
+            }
 
             persistCurrentEditorDraft(false);
             const targetQuestions = getWrittenPendingQuestions();
@@ -1729,7 +2027,6 @@ Return valid JSON only.`;
                     try {
                         localStorage.setItem(BATCH_SUBMITTED_LS_KEY, 'true');
                     } catch (e) { /* bỏ qua */ }
-                    showToast(`Đã nộp và sửa xong toàn bộ ${successCount} bài viết!`, 'success');
                 } else if (failedQuestions.length > 0) {
                     const failedList = failedQuestions.map(f => `Bài ${f.qNum}`).join(', ');
                     showNotification(`Có lỗi khi sửa ${failedList}: ${failedQuestions[0].message || 'Không thể kết nối AI'}. Bạn có thể bấm Nộp bài lại để sửa các bài còn thiếu.`);
@@ -1740,6 +2037,11 @@ Return valid JSON only.`;
                 updateTabsUI();
                 updateSubmitAllButtonUI();
                 renderWritingPanelForQuestion(activeQNum);
+            }
+
+            // Sau khi hoàn tất sửa bài bằng AI -> gửi bài về email giáo viên
+            if (hasBatchSubmitted) {
+                await sendSubmissionToTeacherEmail(studentName);
             }
         }
 
@@ -2728,7 +3030,7 @@ Return valid JSON only.`;
 
             if (corrections.length === 0) {
                 if (noErrorBannerText) {
-                    noErrorBannerText.textContent = 'Tuyệt vời! Bài viết của bạn tự nhiên và không phát hiện lỗi sai nào cần chỉnh sửa.';
+                    noErrorBannerText.textContent = 'Tuyệt vời! Bài viết tự nhiên và không phát hiện lỗi sai nào cần chỉnh sửa.';
                 }
                 noErrorBanner.classList.remove('hidden');
                 detailCard.classList.add('hidden');
@@ -2885,7 +3187,7 @@ Return valid JSON only.`;
 
         function showNoteSavedStatus(show) {
             if (!noteAutosaveStatus) return;
-            if (show) {
+            if (show && !isReviewMode) {
                 noteAutosaveStatus.classList.remove('hidden');
                 noteAutosaveStatus.classList.add('inline-flex');
                 const labelSpan = noteAutosaveStatus.querySelector('span');
@@ -2897,7 +3199,7 @@ Return valid JSON only.`;
         }
 
         function persistCurrentNote(syncOnlyLS = false) {
-            if (!isEditorHydrated || !noteInput) return;
+            if (!isEditorHydrated || !noteInput || isReviewMode) return;
             clearTimeout(noteSaveTimeout);
             const val = noteInput.value;
             saveNotesToStorage(activeQNum, val, syncOnlyLS);
@@ -2909,7 +3211,7 @@ Return valid JSON only.`;
         }
 
         function flushAllUnsavedData() {
-            if (!isEditorHydrated) return;
+            if (!isEditorHydrated || isReviewMode) return;
             persistCurrentEditorDraft(true);
             persistCurrentNote(true);
             saveActiveQuestionToStorage(activeQNum);
@@ -2922,6 +3224,7 @@ Return valid JSON only.`;
 
         if (noteInput) {
             noteInput.addEventListener('input', (e) => {
+                if (isReviewMode) return;
                 const val = e.target.value;
                 // Lưu ngay vào localStorage mỗi khi gõ ghi chú
                 saveNotesToStorage(activeQNum, val, true);
@@ -2935,6 +3238,7 @@ Return valid JSON only.`;
 
         if (studentNameInput) {
             studentNameInput.addEventListener('input', (e) => {
+                if (isReviewMode) return;
                 try {
                     localStorage.setItem(STUDENT_NAME_LS_KEY, e.target.value);
                 } catch (err) { /* bỏ qua */ }
@@ -2951,7 +3255,7 @@ Return valid JSON only.`;
         });
 
         function clearCurrentNote() {
-            if (!noteInput) return;
+            if (!noteInput || isReviewMode) return;
             noteInput.value = '';
             saveNotesToStorage(activeQNum, '', false);
             showNoteSavedStatus(false);
@@ -2962,14 +3266,26 @@ Return valid JSON only.`;
             const btn = document.getElementById('btn-submit-all-writings');
             if (!btn) return;
 
-            if (isBatchSubmitting) {
+            if (isReviewMode) {
+                btn.disabled = true;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-slate-500 text-white font-bold text-[14.5px] uppercase tracking-wide shadow-sm cursor-default whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-fill ph-eye text-[17px]"></i><span>ĐANG XEM BÀI NỘP</span>';
+            } else if (isBatchSubmitting) {
                 btn.disabled = true;
                 btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary opacity-80 cursor-not-allowed whitespace-nowrap';
                 btn.innerHTML = '<span class="spinner"></span><span>ĐANG SỬA BÀI...</span>';
-            } else if (hasBatchSubmitted) {
+            } else if (isSendingEmail) {
+                btn.disabled = true;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary opacity-80 cursor-not-allowed whitespace-nowrap';
+                btn.innerHTML = '<span class="spinner"></span><span>ĐANG GỬI EMAIL...</span>';
+            } else if (hasBatchSubmitted && hasEmailSent) {
                 btn.disabled = true;
                 btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-green-600 text-white font-bold text-[14.5px] uppercase tracking-wide shadow-sm cursor-default whitespace-nowrap';
-                btn.innerHTML = '<i class="ph-fill ph-check-circle text-[17px]"></i><span>ĐÃ NỘP BÀI</span>';
+                btn.innerHTML = '<i class="ph-fill ph-check-circle text-[17px]"></i><span>ĐÃ NỘP BÀI THÀNH CÔNG</span>';
+            } else if (hasBatchSubmitted && !hasEmailSent) {
+                btn.disabled = false;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[14.5px] uppercase tracking-wide shadow-sm transition-all whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-fill ph-paper-plane-tilt text-[17px]"></i><span>GỬI LẠI EMAIL CHO GIÁO VIÊN</span>';
             } else {
                 btn.disabled = false;
                 btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary hover:bg-tc-primaryDark text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary transition-all whitespace-nowrap';
@@ -3016,7 +3332,7 @@ Return valid JSON only.`;
         }
 
         function selectQuestion(qNum, options = {}) {
-            if (!options.skipSave && isEditorHydrated) {
+            if (!options.skipSave && isEditorHydrated && !isReviewMode) {
                 persistCurrentEditorDraft(false);
                 persistCurrentNote(false);
             }
@@ -3194,6 +3510,12 @@ Return valid JSON only.`;
         // ================== KHỞI TẠO ==================
         window.addEventListener('load', async () => {
             initColorPalettes();
+
+            // Ưu tiên kiểm tra chế độ xem lại bài nộp của giáo viên qua URL?data=...
+            if (checkUrlForReviewData()) {
+                return;
+            }
+
             try {
                 const savedName = localStorage.getItem(STUDENT_NAME_LS_KEY) || '';
                 if (studentNameInput && savedName) {
@@ -3210,8 +3532,8 @@ Return valid JSON only.`;
                 Object.keys(savedNotes).forEach(qKey => {
                     questionNotes[qKey] = savedNotes[qKey];
                 });
-                const savedBatchFlag = localStorage.getItem(BATCH_SUBMITTED_LS_KEY) === 'true';
-                hasBatchSubmitted = savedBatchFlag;
+                hasBatchSubmitted = localStorage.getItem(BATCH_SUBMITTED_LS_KEY) === 'true';
+                hasEmailSent = localStorage.getItem(EMAIL_SENT_LS_KEY) === 'true';
 
                 const hasAnySavedData =
                     Object.values(writingStore).some(w => (w?.draftText || '').trim().length > 0 || w?.correctionUsed) ||
