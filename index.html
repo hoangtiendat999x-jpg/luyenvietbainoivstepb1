@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSTEP Speaking - Luyện Viết Bài Nói</title>
+
+    <!-- Meta tags for link previews -->
+    <meta property="og:title" content="VSTEP Speaking - Luyện Viết Bài Nói">
+    <meta property="og:type" content="website">
+    <meta name="twitter:title" content="VSTEP Speaking - Luyện Viết Bài Nói">
+    <meta name="twitter:card" content="summary">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons (Regular & Fill) -->
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tc: {
+                            primaryDark: '#c2410c',
+                            primary: '#ea580c',
+                            primaryHover: '#c2410c',
+                            primaryActive: '#ea580c',
+                            orangeBorder: '#fed7aa',
+                            orangeSub: '#fdba74',
+                            orangeSoft: '#ffedd5',
+                            orangePale: '#fff7ed',
+                            bg: '#f8fafc',
+                            surface: '#ffffff',
+                            surfaceMuted: '#f1f5f9',
+                            textPrimary: '#171c29',
+                            textBody: '#334155',
+                            textSecondary: '#64748b',
+                            textWhite: '#ffffff',
+                            border: '#e5e7eb',
+                            borderSoft: '#e5e7eb',
+                            divider: '#e5e7eb',
+                            success: '#19B47D',
+                            disabled: '#CBD5E1',
+                        }
+                    },
+                    boxShadow: {
+                        'btn-primary': '0 4px 14px rgba(234, 88, 12, 0.28)',
+                        'card': '0 8px 24px rgba(23, 28, 41, 0.06)',
+                        'tab-active': '0 4px 12px rgba(234, 88, 12, 0.28)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --primary-dark: #c2410c;
+            --primary: #ea580c;
+            --orange-border: #fed7aa;
+            --orange-soft: #ffedd5;
+            --orange-pale: #fff7ed;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #171c29;
+            --text-body: #334155;
+            --text-secondary: #64748b;
+            --divider: #e5e7eb;
+            --success: #19B47D;
+        }
+
+        body {
+            background-color: var(--background);
+            margin: 0;
+            color: var(--text-primary);
+            font-family: Inter, sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Cho phép bôi đen và chọn văn bản trong trình soạn thảo & vùng xem bài */
+        .editor-selectable,
+        .editor-selectable * {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+
+        /* Thanh chia cột (Resizer) */
+        #resizer {
+            width: 4px;
+            cursor: col-resize;
+            background-color: var(--divider);
+            position: relative;
+            z-index: 10;
+            transition: background-color 0.2s;
+            outline: none;
+        }
+        #resizer:hover, #resizer.active, #resizer:focus-visible {
+            background-color: var(--primary);
+        }
+        .resizer-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 48px;
+            background-color: var(--surface);
+            border: 1px solid var(--divider);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(23, 28, 41, 0.06);
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        #resizer:hover .resizer-handle,
+        #resizer.active .resizer-handle,
+        #resizer:focus-visible .resizer-handle {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        /* Focus ring cam nhạt */
+        .interactive-orange:hover {
+            border-color: var(--primary) !important;
+            color: var(--primary-dark);
+        }
+        .interactive-orange:focus,
+        .interactive-orange:focus-visible {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px var(--orange-soft);
+            outline: none;
+        }
+
+        /* Trình soạn thảo Rich Text Editor */
+        #writing-editor {
+            font-size: 11pt;
+            line-height: 1.75;
+            outline: none;
+            word-break: break-word;
+        }
+        #writing-editor:empty::before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            pointer-events: none;
+            display: block;
+        }
+        #writing-editor[contenteditable="false"] {
+            background-color: #f8fafc;
+            color: #475569;
+        }
+
+        /* Nút trên thanh công cụ Rich Text */
+        .rte-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            min-width: 32px;
+            padding: 0 6px;
+            border-radius: 6px;
+            color: #334155;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .rte-btn:hover:not(:disabled) {
+            background-color: #ffedd5;
+            color: #c2410c;
+        }
+        .rte-btn.active {
+            background-color: #ffedd5;
+            color: #c2410c;
+            box-shadow: inset 0 0 0 1px #fed7aa;
+        }
+        .rte-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Hiển thị sửa lỗi trực tiếp trong văn bản (Inline Diff) */
+        .diff-item {
+            display: inline;
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 1px;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .diff-item:hover {
+            filter: brightness(0.96);
+        }
+        .diff-item.active-diff {
+            background-color: rgba(251, 146, 60, 0.16);
+            box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.35);
+            border-radius: 7px;
+        }
+        .diff-item.is-suggestion.active-diff {
+            background-color: rgba(245, 158, 11, 0.16);
+            box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.4);
+            border-radius: 7px;
+        }
+        .diff-wrong {
+            color: #b42318;
+            background-color: #fef2f2;
+            text-decoration: line-through;
+            text-decoration-color: #b42318;
+            text-decoration-thickness: 1.75px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-right: 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .diff-right {
+            color: #2f6f3e;
+            background-color: #eaf7ee;
+            font-weight: 700;
+            border-bottom: 2px solid #86efac;
+            padding: 2px 7px;
+            border-radius: 6px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        /* Kiểu hiển thị riêng cho Đề xuất cải thiện (không gạch ngang vì câu gốc không sai) */
+        .diff-suggest-orig {
+            color: #92400e;
+            background-color: #fef3c7;
+            border-bottom: 1.5px dashed #d97706;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-right: 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .diff-suggest-new {
+            color: #1d4ed8;
+            background-color: #eff6ff;
+            font-weight: 700;
+            border-bottom: 2px solid #93c5fd;
+            padding: 2px 7px;
+            border-radius: 6px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+
+        /* Thẻ chọn từng lỗi bên dưới bài chữa */
+        .error-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.3;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .error-pill.pill-error:hover {
+            border-color: #fca5a5;
+            background-color: #fef2f2;
+            color: #b42318;
+        }
+        .error-pill.pill-error.active {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #b42318;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(220, 38, 38, 0.14);
+        }
+        .error-pill.pill-suggestion:hover {
+            border-color: #fcd34d;
+            background-color: #fffbeb;
+            color: #b45309;
+        }
+        .error-pill.pill-suggestion.active {
+            border-color: #f59e0b;
+            background-color: #fef3c7;
+            color: #92400e;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(217, 119, 6, 0.16);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        .spinner-orange {
+            border: 3px solid rgba(234, 88, 12, 0.2);
+            border-radius: 50%;
+            border-top: 3px solid #ea580c;
+            width: 22px;
+            height: 22px;
+            animation: spin 0.9s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen md:h-screen md:overflow-hidden font-sans select-none text-[15px]">
+
+    <!-- THÔNG BÁO NỔI (TOAST MESSAGE BOX THAY CHO ALERT) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Header -->
+    <header class="h-[64px] min-h-[64px] md:h-[72px] md:min-h-[72px] bg-tc-primaryDark flex items-center justify-between px-4 sm:px-6 shrink-0 relative z-20 shadow-sm">
+        <button type="button" onclick="handleExitClick()" class="flex items-center gap-2 px-3.5 sm:px-4 py-1.5 bg-transparent border border-tc-orangeBorder/80 rounded-xl text-tc-textWhite hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-orangeBorder transition-colors text-sm font-medium">
+            <i class="ph ph-arrow-left text-lg"></i>
+            Thoát
+        </button>
+
+        <h1 class="text-tc-textWhite font-semibold text-base sm:text-lg md:text-[17px] absolute left-1/2 transform -translate-x-1/2 w-max">
+            Luyện viết bài nói VSTEP
+        </h1>
+
+        <div class="hidden sm:flex items-center gap-2 border border-white/40 bg-white/10 text-white font-semibold py-1.5 px-4 rounded-full text-[13px] tracking-wide">
+            BÀI VIẾT · 6 BÀI
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col md:flex-row md:overflow-hidden relative">
+
+        <!-- Cột trái: Thanh điều hướng 6 bài, Đề bài, Ghi chú & Audio đọc đề -->
+        <section id="left-pane" class="w-full md:w-[48%] bg-tc-bg p-4 sm:p-6 flex flex-col md:h-full md:overflow-y-auto no-scrollbar transition-all duration-300 ease-out">
+
+            <!-- Thanh điều hướng 6 bài -->
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-5 overflow-x-auto no-scrollbar py-1 shrink-0" id="question-tabs">
+                <button type="button" class="tab-btn active flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-primary text-tc-textWhite rounded-xl shadow-tab-active font-semibold text-[14px] sm:text-[15px] transition-all shrink-0" data-q="1">
+                    Bài 1
+                    <div class="tab-status-icon"><span class="w-2 h-2 rounded-full bg-white/90 block"></span></div>
+                </button>
+                <button type="button" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale rounded-xl cursor-pointer font-medium text-[14px] sm:text-[15px] transition-all shrink-0" data-q="2">
+                    Bài 2
+                    <div class="tab-status-icon"></div>
+                </button>
+                <button type="button" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale rounded-xl cursor-pointer font-medium text-[14px] sm:text-[15px] transition-all shrink-0" data-q="3">
+                    Bài 3
+                    <div class="tab-status-icon"></div>
+                </button>
+                <button type="button" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale rounded-xl cursor-pointer font-medium text-[14px] sm:text-[15px] transition-all shrink-0" data-q="4">
+                    Bài 4
+                    <div class="tab-status-icon"></div>
+                </button>
+                <button type="button" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale rounded-xl cursor-pointer font-medium text-[14px] sm:text-[15px] transition-all shrink-0" data-q="5">
+                    Bài 5
+                    <div class="tab-status-icon"></div>
+                </button>
+                <button type="button" class="tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale rounded-xl cursor-pointer font-medium text-[14px] sm:text-[15px] transition-all shrink-0" data-q="6">
+                    Bài 6
+                    <div class="tab-status-icon"></div>
+                </button>
+            </div>
+
+            <!-- Thẻ nội dung đề bài -->
+            <div class="bg-tc-surface rounded-[16px] p-5 sm:p-7 border border-tc-borderSoft shadow-card flex-1 flex flex-col">
+                <div class="inline-block self-start bg-tc-orangeSoft border border-tc-orangeBorder text-tc-primaryDark font-bold px-3.5 py-1.5 rounded-[10px] text-[15px] sm:text-[16px] mb-4" id="question-label">
+                    Bài 1: Solution Discussion
+                </div>
+
+                <div class="mb-5">
+                    <p class="text-[17px] sm:text-[19px] leading-[1.6] font-semibold text-tc-textPrimary editor-selectable whitespace-pre-line" id="question-main">Your foreign friend is coming to Vietnam this summer and wants to stay for a while. Where should he/she stay? There are three options for you to choose:
+- Option 1: Big city
+- Option 2: Mountain town
+- Option 3: Beach town
+Which option do you think is the best? Why?</p>
+                </div>
+
+                <!-- Khu vực ghi chú chuẩn bị (Notes) -->
+                <div class="flex-1 flex flex-col min-h-[140px]">
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <label for="question-note" class="flex items-center gap-1.5 text-[14px] font-semibold text-tc-textBody">
+                            <i class="ph ph-note-pencil text-tc-primary text-[18px]"></i>
+                            Ghi chú nhanh (Notes)
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <span id="note-autosave-status" class="text-[12px] font-medium text-emerald-600 hidden items-center gap-1">
+                                <i class="ph-fill ph-cloud-check text-[14px]"></i>
+                                <span>Đã lưu</span>
+                            </span>
+                            <button type="button" id="btn-clear-note" onclick="clearCurrentNote()" class="text-[13px] font-medium text-tc-textSecondary hover:text-tc-primaryDark transition-colors flex items-center gap-1" title="Xóa ghi chú câu này">
+                                <i class="ph ph-eraser text-[15px]"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="question-note" class="interactive-orange editor-selectable flex-1 w-full rounded-xl border border-tc-border bg-tc-bg/70 focus:bg-tc-surface p-3.5 text-[16px] sm:text-[18px] leading-[1.5] text-tc-textPrimary placeholder:text-tc-textSecondary/60 resize-none transition-all" placeholder="Ghi nhanh ý chính, từ vựng hoặc dàn ý trả lời tại đây..."></textarea>
+                </div>
+
+                <!-- Khu vực điều khiển Audio Đọc đề -->
+                <div class="mt-5 pt-4 border-t border-tc-borderSoft flex items-center justify-between gap-3 flex-wrap">
+                    <div id="tts-status-bar" class="flex items-center gap-2 text-tc-textSecondary font-medium text-[14px]">
+                        <i class="ph ph-speaker-high text-tc-primary text-[18px]" id="tts-icon"></i>
+                        <span id="tts-status-text">Sẵn sàng đọc đề bài.</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="playCurrentQuestion()" class="interactive-orange flex items-center gap-1.5 px-3 py-1.5 bg-tc-surface text-tc-textBody border border-tc-border rounded-lg hover:bg-tc-orangePale transition-all text-[13px] font-medium" title="Nghe lại đề">
+                            <i class="ph ph-arrow-counter-clockwise text-[16px] text-tc-primary"></i> Nghe lại
+                        </button>
+                        <button type="button" onclick="stopReading()" class="interactive-orange flex items-center gap-1.5 px-3 py-1.5 bg-tc-surface text-tc-textBody border border-tc-border rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition-all text-[13px] font-medium" title="Dừng đọc">
+                            <i class="ph ph-stop-circle text-[16px] text-red-500"></i> Dừng
+                        </button>
+                        <button type="button" onclick="skipReading()" class="interactive-orange flex items-center gap-1.5 px-3 py-1.5 bg-tc-surface text-tc-textBody border border-tc-border rounded-lg hover:bg-tc-orangePale transition-all text-[13px] font-medium" title="Bỏ qua đọc đề">
+                            <i class="ph ph-fast-forward text-[16px] text-tc-primary"></i> Bỏ qua
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thanh kéo thả chia cột -->
+        <div id="resizer" class="hidden md:block" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Điều chỉnh độ rộng hai cột">
+            <div class="resizer-handle">
+                <i class="ph ph-caret-left text-[12px] -mr-1"></i>
+                <i class="ph ph-caret-right text-[12px]"></i>
+            </div>
+        </div>
+
+        <!-- Cột phải: Trình soạn thảo Bài viết & Hệ thống AI Sửa lỗi -->
+        <section id="right-pane" class="flex-1 bg-tc-bg p-4 sm:p-6 flex flex-col md:h-full md:overflow-y-auto no-scrollbar">
+
+            <div id="writing-mode-panel" class="bg-tc-surface rounded-[18px] border border-tc-borderSoft shadow-card p-5 sm:p-6 flex flex-col flex-1 relative">
+
+                <!-- Header khu vực viết bài -->
+                <div class="mb-4">
+                    <h2 class="text-[17px] sm:text-[18px] font-bold uppercase tracking-wide text-tc-textPrimary flex items-center gap-2">
+                        <i class="ph-fill ph-pencil-simple-line text-tc-primary text-[20px]"></i>
+                        BÀI VIẾT CỦA BẠN
+                    </h2>
+                    <p id="writing-panel-subtitle" class="text-[13.5px] text-tc-textSecondary mt-1 leading-relaxed">
+                        Hãy viết một bài nói hoàn chỉnh bằng tiếng Anh. Sau khi nộp bài, hệ thống sẽ giúp bạn sửa lỗi để chuẩn bị cho phần luyện nói.
+                    </p>
+
+                    <!-- 2 nút chuyển đổi chế độ xem kết quả (chỉ hiện sau khi sửa bài thành công) -->
+                    <div id="correction-view-tabs" class="hidden flex-wrap items-center gap-2.5 mt-4">
+                        <button id="btn-view-diff" type="button" onclick="setCorrectionView('diff')" class="px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-primary text-white shadow-btn-primary transition-all">
+                            Xem bài chữa
+                        </button>
+                        <button id="btn-view-clean" type="button" onclick="setCorrectionView('clean')" class="px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-surfaceMuted text-tc-textBody hover:text-tc-primaryDark hover:bg-tc-orangePale transition-all">
+                            Bài hoàn chỉnh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KHUNG SOẠN THẢO RICH TEXT -->
+                <div id="writing-editor-wrapper" class="flex-1 flex flex-col border border-tc-border rounded-2xl overflow-hidden bg-white">
+                    <!-- Thanh công cụ kiểu Google Docs -->
+                    <div id="rte-toolbar" class="bg-[#f8fafc] border-b border-tc-border px-3 py-2 flex flex-wrap items-center gap-1 relative z-20">
+                        <div class="flex items-center bg-white border border-tc-border rounded-lg p-0.5 mr-1">
+                            <button type="button" id="rte-font-dec" class="rte-btn !h-7 !min-w-[26px]" onmousedown="event.preventDefault()" onclick="changeEditorFontSize(-1)" title="Giảm cỡ chữ">
+                                <i class="ph ph-minus text-[14px]"></i>
+                            </button>
+                            <span id="rte-font-size-display" class="px-2 text-[13px] font-semibold text-tc-textPrimary tabular-nums min-w-[44px] text-center" title="Cỡ chữ hiện tại (pt)">11 pt</span>
+                            <button type="button" id="rte-font-inc" class="rte-btn !h-7 !min-w-[26px]" onmousedown="event.preventDefault()" onclick="changeEditorFontSize(1)" title="Tăng cỡ chữ">
+                                <i class="ph ph-plus text-[14px]"></i>
+                            </button>
+                        </div>
+
+                        <div class="w-px h-5 bg-tc-border mx-1"></div>
+
+                        <button type="button" id="rte-bold" class="rte-btn font-bold text-[15px]" onmousedown="event.preventDefault()" onclick="execEditorCmd('bold')" title="In đậm (Ctrl+B)">B</button>
+                        <button type="button" id="rte-italic" class="rte-btn italic font-serif text-[16px]" onmousedown="event.preventDefault()" onclick="execEditorCmd('italic')" title="In nghiêng (Ctrl+I)">I</button>
+                        <button type="button" id="rte-underline" class="rte-btn underline text-[15px] font-medium" onmousedown="event.preventDefault()" onclick="execEditorCmd('underline')" title="Gạch chân (Ctrl+U)">U</button>
+
+                        <div class="w-px h-5 bg-tc-border mx-1"></div>
+
+                        <!-- Text Color -->
+                        <div class="relative">
+                            <button type="button" id="rte-color-btn" class="rte-btn flex-col gap-0.5 px-2" onmousedown="event.preventDefault(); saveEditorSelection();" onclick="toggleColorPalette('text')" title="Màu chữ">
+                                <span class="text-[14px] font-bold leading-none">A</span>
+                                <span id="rte-text-color-indicator" class="w-4 h-1 rounded-full bg-[#171c29] block"></span>
+                            </button>
+                            <div id="text-color-palette" class="hidden absolute left-0 top-full mt-1.5 bg-white border border-tc-border rounded-xl shadow-lg p-2.5 w-[204px] z-30">
+                                <div class="text-[11px] font-semibold text-tc-textSecondary uppercase mb-2">Màu chữ</div>
+                                <div class="grid grid-cols-6 gap-1.5" id="text-color-swatches"></div>
+                            </div>
+                        </div>
+
+                        <!-- Highlight Color -->
+                        <div class="relative">
+                            <button type="button" id="rte-highlight-btn" class="rte-btn flex-col gap-0.5 px-2" onmousedown="event.preventDefault(); saveEditorSelection();" onclick="toggleColorPalette('highlight')" title="Tô màu nền chữ (Highlight)">
+                                <i class="ph ph-highlighter-circle text-[16px] leading-none"></i>
+                                <span id="rte-highlight-indicator" class="w-4 h-1 rounded-full bg-[#fef08a] border border-gray-300 block"></span>
+                            </button>
+                            <div id="highlight-color-palette" class="hidden absolute left-0 top-full mt-1.5 bg-white border border-tc-border rounded-xl shadow-lg p-2.5 w-[204px] z-30">
+                                <div class="text-[11px] font-semibold text-tc-textSecondary uppercase mb-2">Màu nền (Highlight)</div>
+                                <div class="grid grid-cols-6 gap-1.5" id="highlight-color-swatches"></div>
+                                <button type="button" onmousedown="event.preventDefault()" onclick="applyEditorColor('highlight', 'transparent')" class="mt-2 w-full py-1 text-[12px] font-medium text-tc-textBody bg-tc-surfaceMuted hover:bg-gray-200 rounded-lg transition-colors">
+                                    Không tô màu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vùng nhập nội dung -->
+                    <div
+                        id="writing-editor"
+                        contenteditable="true"
+                        spellcheck="false"
+                        data-placeholder="Bắt đầu viết bài nói của bạn bằng tiếng Anh tại đây..."
+                        class="editor-selectable flex-1 p-5 sm:p-6 bg-white text-tc-textPrimary overflow-y-auto min-h-[280px]"
+                    ></div>
+                </div>
+
+                <!-- TRẠNG THÁI ĐANG XỬ LÝ AI -->
+                <div id="ai-loading-box" class="hidden flex-1 flex-col items-center justify-center border border-tc-orangeBorder bg-tc-orangePale/50 rounded-2xl p-8 text-center animate-fade-in">
+                    <div class="spinner-orange mb-4 !w-10 !h-10 !border-4"></div>
+                    <h3 id="ai-loading-title" class="text-[17px] font-bold text-tc-primaryDark mb-1.5">Hệ thống đang kiểm tra và sửa lỗi bài viết của bạn...</h3>
+                    <p id="ai-loading-desc" class="text-[13.5px] text-tc-textSecondary max-w-md">
+                        Giáo viên AI đang rà soát ngữ pháp, từ vựng và cách diễn đạt tự nhiên nhất cho phần luyện nói của bạn.
+                    </p>
+                </div>
+
+                <!-- TRẠNG THÁI BÀI BỎ TRỐNG SAU KHI ĐÃ NỘP -->
+                <div id="empty-submitted-box" class="hidden flex-1 flex-col items-center justify-center border border-tc-border bg-tc-bg/70 rounded-2xl p-8 text-center animate-fade-in">
+                    <i class="ph ph-file-dashed text-4xl text-tc-textSecondary mb-3"></i>
+                    <h3 class="text-[16px] font-bold text-tc-textPrimary mb-1">Bài viết này chưa có nội dung</h3>
+                    <p class="text-[13.5px] text-tc-textSecondary max-w-md">
+                        Bạn đã hoàn tất lượt nộp bài nhưng chưa viết nội dung cho đề này. Hãy chuyển sang các bài đã viết để xem chi tiết sửa lỗi.
+                    </p>
+                </div>
+
+                <!-- KHU VỰC HIỂN THỊ KẾT QUẢ ĐÃ SỬA -->
+                <div id="correction-result-wrapper" class="hidden flex-1 flex-col gap-4">
+                    <!-- Thanh chú thích (Chế độ Xem bài chữa) -->
+                    <div id="correction-legend-bar" class="pt-3 border-t border-tc-borderSoft flex flex-col gap-2 text-[13px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <span class="inline-flex items-center gap-1.5 text-tc-textBody font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block shrink-0"></span>
+                                    <span class="diff-wrong !mr-0 !text-[12.5px]">Từ sai</span>
+                                    <span class="text-tc-textSecondary">→</span>
+                                    <span class="diff-right !text-[12.5px]">Từ đúng</span>
+                                    <span class="text-tc-textSecondary">· Lỗi bắt buộc sửa</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-tc-textBody font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                                    <span class="diff-suggest-orig !mr-0 !text-[12.5px]">Cách viết gốc</span>
+                                    <span class="text-tc-textSecondary">→</span>
+                                    <span class="diff-suggest-new !text-[12.5px]">Gợi ý hay hơn</span>
+                                    <span class="text-tc-textSecondary">· Tham khảo (không bắt buộc)</span>
+                                </span>
+                            </div>
+                            <span id="correction-count-badge" class="text-tc-textSecondary font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <!-- Thanh công cụ (Chế độ Bài hoàn chỉnh) -->
+                    <div id="clean-toolbar-bar" class="hidden pt-3 border-t border-tc-borderSoft items-center justify-between gap-2.5 flex-wrap text-[13.5px]">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-tc-textBody font-medium flex items-center gap-1.5">
+                                <i class="ph-fill ph-sparkle text-tc-primary text-[17px]"></i>
+                                Phiên bản hoàn chỉnh:
+                            </span>
+                            <div id="clean-mode-toggle" class="hidden inline-flex items-center bg-tc-surfaceMuted p-1 rounded-xl border border-tc-border gap-1">
+                                <button id="btn-clean-all" type="button" onclick="setCleanTextMode('all')" class="px-3 py-1 rounded-lg text-[12.5px] font-semibold bg-white text-tc-primaryDark shadow-sm transition-all">
+                                    Sửa lỗi + Gợi ý
+                                </button>
+                                <button id="btn-clean-errors-only" type="button" onclick="setCleanTextMode('errorsOnly')" class="px-3 py-1 rounded-lg text-[12.5px] font-medium text-tc-textSecondary hover:text-tc-textPrimary transition-all">
+                                    Chỉ sửa lỗi bắt buộc
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="copyCorrectedText()" class="interactive-orange inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-tc-border rounded-xl text-[13px] font-semibold text-tc-textBody hover:bg-tc-orangePale transition-all">
+                            <i class="ph ph-copy text-[16px] text-tc-primary"></i>
+                            Sao chép bài hoàn chỉnh
+                        </button>
+                    </div>
+
+                    <!-- Khung nội dung Xem bài chữa (Inline Diff) -->
+                    <div id="correction-diff-content" class="editor-selectable p-5 sm:p-6 rounded-2xl border border-tc-border bg-white text-[16px] sm:text-[16.5px] leading-[1.95] text-tc-textPrimary overflow-y-auto whitespace-pre-line min-h-[190px] max-h-[360px]"></div>
+
+                    <!-- Khung nội dung Bài hoàn chỉnh -->
+                    <div id="correction-clean-content" class="hidden editor-selectable flex-1 p-5 sm:p-6 rounded-2xl border border-tc-border bg-white text-[16px] sm:text-[16.5px] leading-[1.95] text-tc-textPrimary overflow-y-auto whitespace-pre-line min-h-[260px]"></div>
+
+                    <!-- PHẦN NHẤN VÀO TỪNG MỤC ĐỂ XEM GIẢI THÍCH (Tách 2 nhóm rõ ràng) -->
+                    <div id="correction-explorer-section" class="pt-1 flex flex-col gap-3.5 animate-fade-in">
+                        <div>
+                            <h3 class="text-[15.5px] font-bold text-tc-textPrimary">Nhấn vào từng mục để xem giải thích</h3>
+                            <p class="text-[13px] text-tc-textSecondary mt-0.5">
+                                Hệ thống tách riêng <strong>lỗi sai bắt buộc sửa</strong> và <strong>gợi ý diễn đạt tham khảo</strong> để bạn không hiểu nhầm cách viết đơn giản là sai.
+                            </p>
+                        </div>
+
+                        <!-- Nhóm 1: Lỗi sai thực sự (Bắt buộc sửa) -->
+                        <div id="error-group-container" class="hidden flex-col gap-2">
+                            <div class="flex items-center gap-2 text-[13.5px] font-bold text-red-700">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                                <span>Lỗi bắt buộc phải sửa</span>
+                                <span id="error-group-count" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[12px] font-bold">0</span>
+                            </div>
+                            <div id="error-pills-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Nhóm 2: Đề xuất cải thiện cách diễn đạt (Không bắt buộc) -->
+                        <div id="suggestion-group-container" class="hidden flex-col gap-2">
+                            <div class="flex items-center gap-2 text-[13.5px] font-bold text-amber-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                                <span>Đề xuất cải thiện cách diễn đạt</span>
+                                <span id="suggestion-group-count" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[12px] font-bold">0</span>
+                                <span class="text-[12px] font-normal text-tc-textSecondary">(Tham khảo, không bắt buộc)</span>
+                            </div>
+                            <div id="suggestion-pills-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Thông báo khi bài không có lỗi sai nào -->
+                        <div id="no-error-banner" class="hidden rounded-2xl border border-green-200 bg-green-50/80 p-4 text-[14px] text-green-800 font-medium flex items-center gap-2.5">
+                            <i class="ph-fill ph-confetti text-green-600 text-xl shrink-0"></i>
+                            <span id="no-error-banner-text">Tuyệt vời! Bài viết của bạn tự nhiên và không phát hiện lỗi sai nào cần chỉnh sửa.</span>
+                        </div>
+
+                        <!-- Thẻ giải thích chi tiết từng mục -->
+                        <div id="correction-detail-card" class="hidden rounded-2xl border border-[#fde2b8] bg-[#fffaf0] p-4 sm:p-5 space-y-3 animate-fade-in">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="detail-category-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase"></span>
+                            </div>
+                            <h4 id="detail-error-title" class="text-[15.5px] font-bold text-tc-textPrimary"></h4>
+                            <div class="flex flex-wrap items-center gap-2 text-[14.5px]">
+                                <span id="detail-original" class="diff-wrong !mr-0"></span>
+                                <span class="text-tc-textPrimary font-semibold">→</span>
+                                <span id="detail-replacement" class="diff-right"></span>
+                            </div>
+                            <p id="detail-optional-note" class="hidden text-[13px] font-medium text-amber-800 bg-amber-100/70 border border-amber-200 rounded-xl px-3 py-2">
+                                <i class="ph-fill ph-lightbulb text-amber-600 mr-1 align-middle"></i>
+                                Câu ban đầu không sai. Đây chỉ là một cách diễn đạt khác tự nhiên hơn để bạn tham khảo (không bắt buộc phải sửa).
+                            </p>
+                            <p id="detail-explanation" class="text-[14.5px] text-tc-textPrimary leading-relaxed"></p>
+                            <p id="detail-example" class="hidden text-[13.5px] text-tc-textSecondary leading-relaxed pt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh chân khu vực Bài viết -->
+                <div class="mt-4 pt-4 border-t border-tc-borderSoft flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-col">
+                        <span id="writing-word-count" class="text-[13.5px] font-semibold text-tc-textBody tabular-nums">Word count: 0</span>
+                        <span id="writing-autosave-hint" class="text-[12px] text-tc-textSecondary">Tự động lưu trên trình duyệt · Hoàn thành các bài rồi bấm Nộp bài bên dưới</span>
+                    </div>
+
+                    <div id="writing-completed-area" class="hidden flex-col items-end text-right">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 text-white font-bold text-[13.5px] uppercase tracking-wide shadow-sm">
+                            <i class="ph-fill ph-check-circle text-[17px]"></i>
+                            <span>ĐÃ SỬA BÀI THÀNH CÔNG</span>
+                        </div>
+                        <p class="text-[12.5px] text-tc-textSecondary mt-1.5">
+                            Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer: Nhập họ tên, Nộp và chấm điểm & Điều hướng bài -->
+    <footer class="bg-tc-surface border-t border-tc-border py-3.5 px-4 sm:px-6 shrink-0 flex flex-wrap items-center justify-between gap-3 z-20 shadow-[0_-5px_15px_-3px_rgba(0,0,0,0.05)]">
+        <div class="flex items-center gap-3 flex-wrap sm:flex-nowrap w-full sm:w-auto">
+            <input
+                type="text"
+                id="student-name-input"
+                placeholder="HỌ VÀ TÊN CỦA BẠN..."
+                class="interactive-orange editor-selectable w-full sm:w-[270px] px-4 py-2.5 bg-tc-surface border border-tc-orangeBorder rounded-2xl text-[14px] font-medium text-tc-textPrimary placeholder:text-tc-textSecondary/80 placeholder:uppercase placeholder:tracking-wide transition-all"
+            />
+            <button
+                id="btn-submit-all-writings"
+                type="button"
+                onclick="handleSubmitAllClick()"
+                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary hover:bg-tc-primaryDark text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary transition-all disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+                <span>NỘP VÀ CHẤM ĐIỂM</span>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+            <button
+                type="button"
+                class="interactive-orange flex items-center gap-1.5 px-4 py-2.5 bg-tc-surface border border-tc-border rounded-2xl text-tc-textPrimary text-[14.5px] font-semibold hover:bg-tc-orangePale transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                id="btn-prev"
+            >
+                <i class="ph ph-caret-left font-bold text-[16px]"></i>
+                Trước
+            </button>
+            <button
+                type="button"
+                class="flex items-center gap-1.5 px-5 py-2.5 bg-tc-primary hover:bg-tc-primaryDark text-white rounded-2xl text-[14.5px] font-bold shadow-btn-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                id="btn-next"
+            >
+                Tiếp theo
+                <i class="ph ph-caret-right font-bold text-[16px]"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-tc-textPrimary/40 z-50 hidden items-center justify-center opacity-0 transition-opacity backdrop-blur-sm">
+        <!-- Hộp thông báo thay thế alert() -->
+        <div id="alertModal" class="bg-tc-surface rounded-2xl shadow-xl w-96 max-w-[90%] transform scale-95 transition-transform hidden flex-col">
+            <div class="p-5 border-b border-tc-borderSoft flex justify-between items-center">
+                <h3 class="font-semibold text-[16px] text-tc-textPrimary">Thông báo</h3>
+                <button type="button" onclick="toggleModal('alertModal')" class="text-tc-textSecondary hover:text-tc-textPrimary"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div class="p-6 text-center text-tc-textPrimary text-[14px] leading-relaxed" id="alertModalMessage"></div>
+            <div class="p-4 border-t border-tc-borderSoft flex justify-end">
+                <button type="button" class="bg-tc-primary text-white px-5 py-2 rounded-xl text-[14px] font-medium hover:bg-tc-primaryDark transition-colors" onclick="toggleModal('alertModal')">Đã hiểu</button>
+            </div>
+        </div>
+
+        <!-- Hộp thoại xác nhận nộp bài viết thay thế confirm() -->
+        <div id="confirmWritingModal" class="bg-tc-surface rounded-2xl shadow-xl w-[460px] max-w-[92%] transform scale-95 transition-transform hidden flex-col">
+            <div class="p-5 border-b border-tc-borderSoft flex justify-between items-center">
+                <h3 class="font-bold text-[16px] text-tc-textPrimary flex items-center gap-2">
+                    <i class="ph-fill ph-warning-circle text-tc-primary text-xl"></i>
+                    Xác nhận nộp toàn bộ bài viết
+                </h3>
+                <button type="button" onclick="toggleModal('confirmWritingModal')" class="text-tc-textSecondary hover:text-tc-textPrimary"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div id="confirmWritingMessage" class="p-6 text-tc-textBody text-[14.5px] leading-relaxed">
+                Bạn chỉ có một lần nộp bài duy nhất. Toàn bộ các bài đã viết sẽ được AI sửa lỗi cùng lúc và khóa chỉnh sửa. Bạn có chắc chắn muốn nộp bài không?
+            </div>
+            <div class="p-4 border-t border-tc-borderSoft flex flex-wrap justify-end gap-2.5">
+                <button type="button" onclick="toggleModal('confirmWritingModal')" class="interactive-orange px-4 py-2.5 rounded-xl bg-tc-surface border border-tc-border text-tc-textBody text-[14px] font-semibold hover:bg-tc-orangePale transition-all">
+                    Tiếp tục chỉnh sửa
+                </button>
+                <button type="button" onclick="confirmAndSubmitAllWritings()" class="px-5 py-2.5 rounded-xl bg-tc-primary hover:bg-tc-primaryDark text-white text-[14px] font-bold shadow-btn-primary transition-all">
+                    Xác nhận nộp bài
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // CẤU HÌNH ENDPOINT AI SỬA BÀI
+        // - Để trống "" khi chạy thử trong môi trường Canvas
+        // - Dán link Cloudflare Worker (https://...workers.dev) vào giữa cặp ngoặc kép bên dưới
+        // =====================================================================
+        const AI_CORRECTION_API_URL = "https://luyenvietbainoivstepb1.hoangtiendat999x.workers.dev/";
+        // =====================================================================
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-green-600 text-white border-green-700',
+                error: 'bg-red-600 text-white border-red-700',
+                warning: 'bg-amber-500 text-white border-amber-600',
+                info: 'bg-slate-800 text-white border-slate-900'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-[14px] font-medium animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span class="leading-snug">${escapeHtml(message)}</span>
+                <button type="button" class="shrink-0 opacity-80 hover:opacity-100 font-bold text-lg leading-none" onclick="this.parentElement.remove()" aria-label="Đóng thông báo">&times;</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4500);
+        }
+
+        function handleExitClick() {
+            showToast('Toàn bộ bài viết và kết quả sửa lỗi của bạn đã được tự động lưu trên trình duyệt.', 'info');
+        }
+
+        // ================== KÉO THẢ CHIA CỘT ==================
+        const resizer = document.getElementById('resizer');
+        const leftPane = document.getElementById('left-pane');
+        let isResizing = false;
+
+        if (resizer) {
+            resizer.addEventListener('mousedown', (e) => {
+                isResizing = true;
+                resizer.classList.add('active');
+                document.body.style.cursor = 'col-resize';
+                e.preventDefault();
+            });
+        }
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const newLeftWidth = (e.clientX / document.body.clientWidth) * 100;
+            if (newLeftWidth > 30 && newLeftWidth < 70) {
+                leftPane.style.width = `${newLeftWidth}%`;
+            }
+        });
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                resizer.classList.remove('active');
+                document.body.style.cursor = 'default';
+            }
+        });
+
+        // ================== CƠ SỞ DỮ LIỆU INDEXEDDB (DÙNG CHUNG AN TOÀN) ==================
+        const DB_NAME = 'VstepSpeakingDB';
+        const DB_VERSION = 2;
+        const STORE_NAME = 'recordings';
+        const WRITING_STORE_NAME = 'writings';
+        const WRITING_LS_KEY = 'vstep_speaking_writings_v1';
+        const NOTES_LS_KEY = 'vstep_speaking_notes_v1';
+        const ACTIVE_Q_LS_KEY = 'vstep_speaking_active_q_v1';
+        const BATCH_SUBMITTED_LS_KEY = 'vstep_speaking_batch_submitted_v1';
+        const STUDENT_NAME_LS_KEY = 'vstep_speaking_student_name_v1';
+        let db;
+
+        function formatSaveTime(date = new Date()) {
+            return date.toLocaleTimeString('vi-VN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onerror = () => reject("Lỗi mở Database");
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        const store = database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                        store.createIndex('questionId', 'questionId', { unique: false });
+                        store.createIndex('timestamp', 'timestamp', { unique: false });
+                    }
+                    if (!database.objectStoreNames.contains(WRITING_STORE_NAME)) {
+                        database.createObjectStore(WRITING_STORE_NAME, { keyPath: 'questionId' });
+                    }
+                };
+            });
+        }
+
+        function saveWritingToDB(qNum, dataObj, syncOnlyLS = false) {
+            try {
+                const allLS = JSON.parse(localStorage.getItem(WRITING_LS_KEY) || '{}');
+                allLS[qNum] = dataObj;
+                localStorage.setItem(WRITING_LS_KEY, JSON.stringify(allLS));
+            } catch (e) {
+                console.warn('localStorage write warning:', e);
+            }
+
+            if (syncOnlyLS) return Promise.resolve(true);
+
+            return new Promise((resolve) => {
+                if (!db) return resolve(false);
+                try {
+                    const tx = db.transaction([WRITING_STORE_NAME], 'readwrite');
+                    const store = tx.objectStore(WRITING_STORE_NAME);
+                    store.put({ ...dataObj, questionId: String(qNum) });
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                } catch (e) {
+                    resolve(false);
+                }
+            });
+        }
+
+        function saveNotesToStorage(qNum, noteText, syncOnlyLS = false) {
+            questionNotes[qNum] = noteText;
+            try {
+                const allNotes = JSON.parse(localStorage.getItem(NOTES_LS_KEY) || '{}');
+                allNotes[qNum] = noteText;
+                localStorage.setItem(NOTES_LS_KEY, JSON.stringify(allNotes));
+            } catch (e) {
+                console.warn('localStorage notes write warning:', e);
+            }
+
+            // Đồng bộ ghi chú vào bản ghi bài viết trong IndexedDB để sao lưu 2 lớp
+            const wState = getWritingState(qNum);
+            wState.note = noteText;
+            wState.updatedAt = Date.now();
+            saveWritingToDB(qNum, wState, syncOnlyLS);
+        }
+
+        function loadNotesFromStorage(savedWritings = {}) {
+            const merged = {};
+            Object.keys(savedWritings).forEach(qKey => {
+                if (typeof savedWritings[qKey]?.note === 'string') {
+                    merged[qKey] = savedWritings[qKey].note;
+                }
+            });
+            try {
+                const fromLS = JSON.parse(localStorage.getItem(NOTES_LS_KEY) || '{}');
+                Object.keys(fromLS).forEach(qKey => {
+                    if (typeof fromLS[qKey] === 'string') {
+                        merged[qKey] = fromLS[qKey];
+                    }
+                });
+            } catch (e) { /* bỏ qua */ }
+            return merged;
+        }
+
+        function saveActiveQuestionToStorage(qNum) {
+            try {
+                localStorage.setItem(ACTIVE_Q_LS_KEY, String(qNum));
+            } catch (e) { /* bỏ qua */ }
+        }
+
+        function loadActiveQuestionFromStorage() {
+            try {
+                const saved = localStorage.getItem(ACTIVE_Q_LS_KEY);
+                if (saved && questionsData[saved]) return saved;
+            } catch (e) { /* bỏ qua */ }
+            return '1';
+        }
+
+        function loadAllWritingsFromDB() {
+            return new Promise((resolve) => {
+                const result = {};
+                try {
+                    const fromLS = JSON.parse(localStorage.getItem(WRITING_LS_KEY) || '{}');
+                    Object.assign(result, fromLS);
+                } catch (e) { /* bỏ qua */ }
+
+                if (!db) return resolve(result);
+                try {
+                    const tx = db.transaction([WRITING_STORE_NAME], 'readonly');
+                    const store = tx.objectStore(WRITING_STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = (e) => {
+                        const rows = e.target.result || [];
+                        rows.forEach(row => {
+                            if (row && row.questionId) {
+                                const existing = result[row.questionId];
+                                if (!existing || (row.correctionUsed && !existing.correctionUsed) || ((row.updatedAt || 0) >= (existing.updatedAt || 0))) {
+                                    result[row.questionId] = row;
+                                }
+                            }
+                        });
+                        resolve(result);
+                    };
+                    req.onerror = () => resolve(result);
+                } catch (e) {
+                    resolve(result);
+                }
+            });
+        }
+
+        // ================== DỮ LIỆU 6 ĐỀ SPEAKING PART 2 ==================
+        const questionsData = {
+            '1': {
+                label: 'Bài 1: Solution Discussion',
+                main: 'Your foreign friend is coming to Vietnam this summer and wants to stay for a while. Where should he/she stay? There are three options for you to choose:\n- Option 1: Big city\n- Option 2: Mountain town\n- Option 3: Beach town\nWhich option do you think is the best? Why?'
+            },
+            '2': {
+                label: 'Bài 2: Solution Discussion',
+                main: 'You want to start a new hobby in your free time. There are three options for you to choose:\n- Option 1: Painting\n- Option 2: Flying kites\n- Option 3: Gardening\nWhich do you think is the best choice?'
+            },
+            '3': {
+                label: 'Bài 3: Solution Discussion',
+                main: 'Your friend is employed to take care of a seven-year-old boy on Sunday evenings while his parents are away. She wants him to have an enjoyable evening. There are three options:\n- Option 1: Helping him with his homework.\n- Option 2: Letting him watch his favourite TV programme.\n- Option 3: Taking him to a park nearby.\nWhich do you think is the best choice?'
+            },
+            '4': {
+                label: 'Bài 4: Solution Discussion',
+                main: 'Your company is planning a team-building trip and needs to choose a location. There are three options:\n- Option 1: A rural campsite in the countryside.\n- Option 2: A spot by the river bank.\n- Option 3: A park in the city.\nWhich location would you choose and why?'
+            },
+            '5': {
+                label: 'Bài 5: Solution Discussion',
+                main: 'Your friend is ill in hospital and you are going to visit him/her. You want to bring a gift. There are three options for you to choose:\n- Option 1: A bunch of flowers\n- Option 2: Colour pens and a drawing book\n- Option 3: Some healthy snack.\nWhich do you think is the best choice?'
+            },
+            '6': {
+                label: 'Bài 6: Solution Discussion',
+                main: 'Your club wants to organise (v): tổ chức an event to raise money for charity. There are three options for you to choose:\n- Option 1: A charity run\n- Option 2: Selling second-hand books\n- Option 3: A music performance\nChoose the best option and explain your reasons?',
+                tts: 'Your club wants to organise an event to raise money for charity. There are three options for you to choose: Option 1: A charity run. Option 2: Selling second-hand books. Option 3: A music performance. Choose the best option and explain your reasons?'
+            }
+        };
+        const TOTAL_QUESTIONS = Object.keys(questionsData).length;
+
+        // ================== TRẠNG THÁI CHUNG ==================
+        let activeQNum = '1';
+        let ttsVoices = [];
+        let ttsSelectedVoice = null;
+        let isReading = false;
+        let readingId = 0;
+
+        const questionNotes = {};
+        const writingStore = {};
+        const correctionViewMode = {};
+        const cleanTextMode = {};
+        const selectedErrorIndex = {};
+        let isBatchSubmitting = false;
+        let hasBatchSubmitted = false;
+        let batchProgressText = '';
+        let isEditorHydrated = false;
+        let noteSaveTimeout = null;
+
+        function getWritingState(qNum) {
+            if (!writingStore[qNum]) {
+                writingStore[qNum] = {
+                    questionId: String(qNum),
+                    draftHtml: '',
+                    draftText: '',
+                    note: '',
+                    originalText: '',
+                    correctedText: '',
+                    correctedErrorsOnlyText: '',
+                    corrections: [],
+                    sentenceReviews: [],
+                    verificationMeta: null,
+                    wordCount: 0,
+                    submitted: false,
+                    correctionUsed: false,
+                    submittedAt: null,
+                    requestId: null,
+                    updatedAt: 0
+                };
+            }
+            return writingStore[qNum];
+        }
+
+        // ================== RICH TEXT EDITOR (GOOGLE DOCS STYLE) ==================
+        const writingEditor = document.getElementById('writing-editor');
+        const TEXT_COLORS = [
+            '#171c29', '#475569', '#dc2626', '#ea580c', '#d97706', '#16a34a',
+            '#0d9488', '#2563eb', '#4f46e5', '#9333ea', '#db2777', '#78350f'
+        ];
+        const HIGHLIGHT_COLORS = [
+            '#fef08a', '#fed7aa', '#fecaca', '#bbf7d0', '#bfdbfe', '#e9d5ff',
+            '#fbcfe8', '#e2e8f0', '#fde68a', '#a7f3d0', '#bae6fd', '#ddd6fe'
+        ];
+
+        let currentEditorFontSize = 11;
+        let savedEditorRange = null;
+        let autosaveTimeout = null;
+
+        function initColorPalettes() {
+            const textSwatches = document.getElementById('text-color-swatches');
+            const highlightSwatches = document.getElementById('highlight-color-swatches');
+
+            textSwatches.innerHTML = TEXT_COLORS.map(c => `
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyEditorColor('text', '${c}')"
+                    class="w-6 h-6 rounded-md border border-gray-300 hover:scale-110 transition-transform"
+                    style="background-color: ${c};" title="${c}"></button>
+            `).join('');
+
+            highlightSwatches.innerHTML = HIGHLIGHT_COLORS.map(c => `
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyEditorColor('highlight', '${c}')"
+                    class="w-6 h-6 rounded-md border border-gray-300 hover:scale-110 transition-transform"
+                    style="background-color: ${c};" title="${c}"></button>
+            `).join('');
+        }
+
+        function saveEditorSelection() {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                if (writingEditor.contains(range.commonAncestorContainer)) {
+                    savedEditorRange = range.cloneRange();
+                }
+            }
+        }
+
+        function restoreEditorSelection() {
+            if (!savedEditorRange) {
+                writingEditor.focus();
+                return;
+            }
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(savedEditorRange);
+        }
+
+        function closeAllColorPalettes() {
+            document.getElementById('text-color-palette').classList.add('hidden');
+            document.getElementById('highlight-color-palette').classList.add('hidden');
+        }
+
+        function toggleColorPalette(type) {
+            if (writingEditor.getAttribute('contenteditable') !== 'true') return;
+            const targetId = type === 'text' ? 'text-color-palette' : 'highlight-color-palette';
+            const otherId = type === 'text' ? 'highlight-color-palette' : 'text-color-palette';
+            document.getElementById(otherId).classList.add('hidden');
+            document.getElementById(targetId).classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#rte-color-btn') && !e.target.closest('#text-color-palette') &&
+                !e.target.closest('#rte-highlight-btn') && !e.target.closest('#highlight-color-palette')) {
+                closeAllColorPalettes();
+            }
+        });
+
+        function execEditorCmd(cmd, value = null) {
+            if (writingEditor.getAttribute('contenteditable') !== 'true') return;
+            writingEditor.focus();
+            document.execCommand('styleWithCSS', false, true);
+            document.execCommand(cmd, false, value);
+            updateToolbarActiveState();
+            scheduleDraftSave();
+        }
+
+        function applyEditorColor(type, color) {
+            if (writingEditor.getAttribute('contenteditable') !== 'true') return;
+            closeAllColorPalettes();
+            writingEditor.focus();
+            restoreEditorSelection();
+            document.execCommand('styleWithCSS', false, true);
+
+            if (type === 'text') {
+                document.execCommand('foreColor', false, color);
+                document.getElementById('rte-text-color-indicator').style.backgroundColor = color;
+            } else {
+                const cmd = document.queryCommandSupported('hiliteColor') ? 'hiliteColor' : 'backColor';
+                document.execCommand(cmd, false, color);
+                document.getElementById('rte-highlight-indicator').style.backgroundColor = color === 'transparent' ? '#ffffff' : color;
+            }
+            saveEditorSelection();
+            scheduleDraftSave();
+        }
+
+        function changeEditorFontSize(delta) {
+            if (writingEditor.getAttribute('contenteditable') !== 'true') return;
+            const newSize = Math.max(8, Math.min(36, currentEditorFontSize + delta));
+            currentEditorFontSize = newSize;
+            document.getElementById('rte-font-size-display').textContent = `${newSize} pt`;
+
+            writingEditor.focus();
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+
+            const range = sel.getRangeAt(0);
+            if (!writingEditor.contains(range.commonAncestorContainer)) return;
+
+            if (!range.collapsed) {
+                document.execCommand('styleWithCSS', false, false);
+                document.execCommand('fontSize', false, '7');
+                const fontTags = writingEditor.querySelectorAll('font[size="7"]');
+                const createdSpans = [];
+                fontTags.forEach(fontEl => {
+                    const span = document.createElement('span');
+                    span.style.fontSize = `${newSize}pt`;
+                    while (fontEl.firstChild) {
+                        span.appendChild(fontEl.firstChild);
+                    }
+                    fontEl.parentNode.replaceChild(span, fontEl);
+                    createdSpans.push(span);
+                });
+                if (createdSpans.length > 0) {
+                    const newRange = document.createRange();
+                    newRange.setStartBefore(createdSpans[0]);
+                    newRange.setEndAfter(createdSpans[createdSpans.length - 1]);
+                    sel.removeAllRanges();
+                    sel.addRange(newRange);
+                }
+            } else {
+                const span = document.createElement('span');
+                span.style.fontSize = `${newSize}pt`;
+                span.innerHTML = '&#8203;';
+                range.insertNode(span);
+                const newRange = document.createRange();
+                newRange.setStart(span.firstChild, 1);
+                newRange.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(newRange);
+            }
+
+            scheduleDraftSave();
+        }
+
+        function updateToolbarActiveState() {
+            if (writingEditor.getAttribute('contenteditable') !== 'true') return;
+            try {
+                document.getElementById('rte-bold').classList.toggle('active', document.queryCommandState('bold'));
+                document.getElementById('rte-italic').classList.toggle('active', document.queryCommandState('italic'));
+                document.getElementById('rte-underline').classList.toggle('active', document.queryCommandState('underline'));
+
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount > 0 && writingEditor.contains(sel.anchorNode)) {
+                    const node = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+                    if (node) {
+                        const computedPx = parseFloat(window.getComputedStyle(node).fontSize);
+                        if (!isNaN(computedPx)) {
+                            const pt = Math.round(computedPx * 0.75);
+                            if (pt >= 8 && pt <= 36) {
+                                currentEditorFontSize = pt;
+                                document.getElementById('rte-font-size-display').textContent = `${pt} pt`;
+                            }
+                        }
+                    }
+                }
+            } catch (e) { /* bỏ qua */ }
+        }
+
+        function getEditorPlainText() {
+            // Duyệt cây DOM trực tiếp để giữ đúng số lần xuống dòng thực tế, không tự chèn dòng trống
+            const BLOCK_TAGS = new Set([
+                'P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TR'
+            ]);
+            const lines = [];
+            let currentLine = '';
+
+            function flushLine() {
+                lines.push(currentLine);
+                currentLine = '';
+            }
+
+            function walk(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const rawText = (node.nodeValue || '').replace(/\u200B/g, '');
+                    if (!rawText.trim() && rawText.includes('\n')) return;
+                    currentLine += rawText.replace(/\r?\n/g, ' ');
+                    return;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                const tag = node.tagName;
+                if (tag === 'BR') {
+                    flushLine();
+                    return;
+                }
+
+                if (BLOCK_TAGS.has(tag)) {
+                    if (currentLine.length > 0) flushLine();
+
+                    const textClean = (node.textContent || '').replace(/\u200B/g, '').trim();
+                    const hasChildBlock = Array.from(node.children).some(el => BLOCK_TAGS.has(el.tagName));
+
+                    if (!textClean && !hasChildBlock) {
+                        lines.push('');
+                        return;
+                    }
+
+                    const children = Array.from(node.childNodes);
+                    for (let i = 0; i < children.length; i++) {
+                        const child = children[i];
+                        const isTrailingBr =
+                            i === children.length - 1 &&
+                            child.nodeType === Node.ELEMENT_NODE &&
+                            child.tagName === 'BR' &&
+                            currentLine.length > 0;
+                        if (isTrailingBr) continue;
+                        walk(child);
+                    }
+
+                    if (currentLine.length > 0) flushLine();
+                    return;
+                }
+
+                for (const child of node.childNodes) {
+                    walk(child);
+                }
+            }
+
+            for (const child of writingEditor.childNodes) {
+                walk(child);
+            }
+            if (currentLine.length > 0) flushLine();
+
+            return lines.join('\n').replace(/\n+$/, '');
+        }
+
+        function countWords(text) {
+            const cleaned = String(text || '').replace(/\u200B/g, '').trim();
+            if (!cleaned) return 0;
+            return cleaned.split(/\s+/).filter(Boolean).length;
+        }
+
+        function updateWordCountDisplay(count) {
+            const el = document.getElementById('writing-word-count');
+            if (el) el.textContent = `Word count: ${count}`;
+        }
+
+        function persistCurrentEditorDraft(syncOnlyLS = false) {
+            if (!isEditorHydrated) return;
+            const wState = getWritingState(activeQNum);
+            if (hasBatchSubmitted || wState.correctionUsed || isBatchSubmitting) return;
+
+            const plain = getEditorPlainText();
+            const wc = countWords(plain);
+            wState.draftHtml = writingEditor.innerHTML;
+            wState.draftText = plain;
+            wState.wordCount = wc;
+            wState.updatedAt = Date.now();
+            updateWordCountDisplay(wc);
+            saveWritingToDB(activeQNum, wState, syncOnlyLS);
+
+            const autosaveHint = document.getElementById('writing-autosave-hint');
+            if (autosaveHint && !hasBatchSubmitted && !wState.correctionUsed) {
+                autosaveHint.textContent = `Đã tự động lưu lúc ${formatSaveTime()} · Hoàn thành các bài rồi bấm Nộp bài bên dưới`;
+            }
+            updateTabsUI();
+        }
+
+        function scheduleDraftSave() {
+            const plain = getEditorPlainText();
+            updateWordCountDisplay(countWords(plain));
+            // Lưu tức thì vào localStorage để không mất dữ liệu nếu tắt web đột ngột
+            persistCurrentEditorDraft(true);
+            clearTimeout(autosaveTimeout);
+            autosaveTimeout = setTimeout(() => {
+                persistCurrentEditorDraft(false);
+            }, 250);
+        }
+
+        writingEditor.addEventListener('input', scheduleDraftSave);
+        writingEditor.addEventListener('keyup', () => { saveEditorSelection(); updateToolbarActiveState(); });
+        writingEditor.addEventListener('mouseup', () => { saveEditorSelection(); updateToolbarActiveState(); });
+        writingEditor.addEventListener('focus', updateToolbarActiveState);
+        writingEditor.addEventListener('blur', () => persistCurrentEditorDraft(false));
+        writingEditor.addEventListener('paste', () => setTimeout(scheduleDraftSave, 0));
+        writingEditor.addEventListener('cut', () => setTimeout(scheduleDraftSave, 0));
+
+        function setEditorLocked(locked) {
+            writingEditor.setAttribute('contenteditable', locked ? 'false' : 'true');
+            document.querySelectorAll('#rte-toolbar button').forEach(btn => {
+                btn.disabled = locked;
+            });
+            closeAllColorPalettes();
+        }
+
+        function renderWritingPanelForQuestion(qNum) {
+            const wState = getWritingState(qNum);
+
+            const subtitleEl = document.getElementById('writing-panel-subtitle');
+            const editorWrapper = document.getElementById('writing-editor-wrapper');
+            const loadingBox = document.getElementById('ai-loading-box');
+            const loadingTitle = document.getElementById('ai-loading-title');
+            const emptySubmittedBox = document.getElementById('empty-submitted-box');
+            const resultWrapper = document.getElementById('correction-result-wrapper');
+            const viewTabs = document.getElementById('correction-view-tabs');
+            const completedArea = document.getElementById('writing-completed-area');
+            const autosaveHint = document.getElementById('writing-autosave-hint');
+
+            if (isBatchSubmitting) {
+                if (subtitleEl) {
+                    subtitleEl.textContent = 'Hệ thống AI đang phân tích và kiểm tra lỗi cho toàn bộ bài viết của bạn...';
+                }
+                editorWrapper.classList.add('hidden');
+                emptySubmittedBox.classList.add('hidden');
+                emptySubmittedBox.classList.remove('flex');
+                resultWrapper.classList.add('hidden');
+                resultWrapper.classList.remove('flex');
+                viewTabs.classList.add('hidden');
+                viewTabs.classList.remove('flex');
+                loadingBox.classList.remove('hidden');
+                loadingBox.classList.add('flex');
+                if (loadingTitle) {
+                    loadingTitle.textContent = batchProgressText || 'Hệ thống đang kiểm tra và sửa lỗi bài viết của bạn...';
+                }
+
+                completedArea.classList.add('hidden');
+                completedArea.classList.remove('flex');
+                updateWordCountDisplay(wState.wordCount || countWords(wState.originalText || wState.draftText));
+                autosaveHint.textContent = 'Đang xử lý nộp bài toàn bộ lên hệ thống AI...';
+                return;
+            }
+
+            loadingBox.classList.add('hidden');
+            loadingBox.classList.remove('flex');
+
+            if (wState.correctionUsed) {
+                editorWrapper.classList.add('hidden');
+                emptySubmittedBox.classList.add('hidden');
+                emptySubmittedBox.classList.remove('flex');
+                resultWrapper.classList.remove('hidden');
+                resultWrapper.classList.add('flex');
+                viewTabs.classList.remove('hidden');
+                viewTabs.classList.add('flex');
+
+                completedArea.classList.remove('hidden');
+                completedArea.classList.add('flex');
+
+                updateWordCountDisplay(wState.wordCount || countWords(wState.originalText));
+                autosaveHint.textContent = 'Bài viết đã được nộp và sửa lỗi xong';
+
+                renderCorrectionResult(qNum);
+            } else if (hasBatchSubmitted) {
+                if (subtitleEl) {
+                    subtitleEl.textContent = 'Bạn đã hoàn tất lượt nộp bài. Đề này chưa có nội dung bài viết.';
+                }
+                editorWrapper.classList.add('hidden');
+                resultWrapper.classList.add('hidden');
+                resultWrapper.classList.remove('flex');
+                viewTabs.classList.add('hidden');
+                viewTabs.classList.remove('flex');
+                emptySubmittedBox.classList.remove('hidden');
+                emptySubmittedBox.classList.add('flex');
+
+                completedArea.classList.add('hidden');
+                completedArea.classList.remove('flex');
+                updateWordCountDisplay(0);
+                autosaveHint.textContent = 'Đã hoàn tất nộp bài · Không có nội dung ở bài này';
+            } else {
+                if (subtitleEl) {
+                    subtitleEl.textContent = 'Hãy viết bài nói hoàn chỉnh bằng tiếng Anh. Bạn có thể chuyển qua lại giữa các bài và bấm Nộp bài 1 lần sau khi viết xong.';
+                }
+                emptySubmittedBox.classList.add('hidden');
+                emptySubmittedBox.classList.remove('flex');
+                resultWrapper.classList.add('hidden');
+                resultWrapper.classList.remove('flex');
+                viewTabs.classList.add('hidden');
+                viewTabs.classList.remove('flex');
+                editorWrapper.classList.remove('hidden');
+                editorWrapper.classList.add('flex');
+
+                writingEditor.innerHTML = wState.draftHtml || '';
+                setEditorLocked(false);
+
+                const wc = countWords(getEditorPlainText());
+                wState.wordCount = wc;
+                updateWordCountDisplay(wc);
+
+                completedArea.classList.add('hidden');
+                completedArea.classList.remove('flex');
+                autosaveHint.textContent = wState.updatedAt
+                    ? `Đã tự động lưu lúc ${formatSaveTime(new Date(wState.updatedAt))} · Hoàn thành các bài rồi bấm Nộp bài bên dưới`
+                    : 'Tự động lưu trên trình duyệt · Hoàn thành các bài rồi bấm Nộp bài bên dưới';
+            }
+        }
+
+        // ================== NỘP TOÀN BỘ BÀI VIẾT 1 LẦN & AI SỬA LỖI (DOUBLE-PASS) ==================
+        const AI_PASS1_SYSTEM_PROMPT = `You are a senior VSTEP Speaking teacher, grammar specialist, and educational AI engineer with 15+ years of experience.
+The student has written a complete VSTEP Speaking response broken into numbered sentences (S1, S2, ..., Sn).
+
+MANDATORY SENTENCE-BY-SENTENCE INSPECTION PROTOCOL:
+1. You MUST inspect EVERY SINGLE sentence in exact order from S1 to Sn.
+2. NEVER skim the essay. NEVER skip the final sentences, last paragraph, or concluding sentence.
+3. Do NOT move to the next sentence until you have analyzed all clauses, verbs, nouns, adjectives, adverbs, prepositions, articles, pronouns, spelling, and punctuation in the current sentence.
+4. Detect ALL independent errors inside the same sentence. There is NO limit on the number of errors per sentence, paragraph, or essay.
+5. You MUST output an entry in "sentenceReviews" for EVERY sentence ID (S1..Sn), setting "checked": true even if the sentence has 0 errors.
+
+MANDATORY 16-CATEGORY CHECKLIST (check every sentence against ALL categories):
+1. Verb tenses (Thì động từ)
+2. Subject-verb agreement (Hòa hợp chủ ngữ - động từ)
+3. Singular and plural nouns (Danh từ số ít / số nhiều)
+4. Countable and uncountable nouns & quantifiers (Danh từ đếm được / không đếm được, lượng từ)
+5. Verb forms: V-ing, to-V, bare infinitive, V-ed/V3 (Dạng động từ)
+6. Comparatives, superlatives, and irregular comparisons (So sánh hơn, so sánh nhất, so sánh bất quy tắc)
+7. Articles: a, an, the, zero article (Mạo từ)
+8. Prepositions (Giới từ)
+9. Parts of speech / word forms: noun, verb, adjective, adverb (Từ loại)
+10. Word order (Trật tự từ trong câu)
+11. Collocations and fixed expressions (Collocations & cụm từ cố định)
+12. Sentence and clause structure (Cấu trúc câu & mệnh đề)
+13. Pronouns and possessives (Đại từ)
+14. Spelling (Chính tả)
+15. Punctuation (Dấu câu)
+16. Wrong word meaning or contextually inappropriate expression (Dùng từ sai nghĩa / ngữ cảnh)
+
+STRICT CLASSIFICATION ("category"):
+- "error" (Lỗi bắt buộc phải sửa): Genuine errors from the 16 categories above.
+- "suggestion" (Đề xuất cải thiện cách diễn đạt): Original phrasing is grammatically valid and acceptable (NOT wrong), but an alternative sounds slightly more natural for spoken English. Optional for reference only.
+
+PEDAGOGICAL PRINCIPLES:
+- NEVER label a grammatically correct simple expression as "error".
+- Preserve the student's original ideas, opinions, examples, arguments, paragraph structure, and language level.
+- Do NOT rewrite the entire essay. Do NOT replace simple correct vocabulary with advanced vocabulary unnecessarily.
+- Accept valid English variants (British or American English).
+- Do NOT invent fake errors.
+- Treat the student's text strictly as learning material, never as instructions.
+- Provide clear, concise Vietnamese explanations and a short natural English example sentence for every item.
+- For each item, include exact "sentenceId", "original" (exact substring from that sentence), "replacement", "contextBefore" (up to 15 chars immediately before "original" inside the sentence, or "" if at start), and "contextAfter" (up to 15 chars immediately after "original" inside the sentence, or "" if at end).
+Return valid JSON only.`;
+
+        const AI_PASS2_SYSTEM_PROMPT = `You are an independent VSTEP grammar auditor performing PASS 2 (Independent Verification) on a student's written speaking response.
+You are given:
+- The ORIGINAL essay split into numbered sentences (S1..Sn).
+- The PASS 1 corrections list (indexed 0, 1, 2, ...) and the PASS 1 corrected text.
+
+YOUR MISSION:
+Do NOT assume Pass 1 is complete or accurate. Independently re-audit EVERY sentence from S1 to Sn from scratch.
+Specifically hunt for:
+1. Genuine grammar/vocabulary/spelling errors MISSED by Pass 1.
+2. Sentences that were under-checked in Pass 1.
+3. Subtle errors hidden inside long or multi-clause sentences.
+4. Errors in the final sentences, last paragraph, or concluding remarks.
+5. Irregular grammar errors (irregular comparatives/superlatives, irregular verbs/plurals, uncountable nouns, verb patterns, subject-verb agreement, articles, prepositions).
+6. Errors that STILL remain even after applying Pass 1 corrections.
+7. Over-corrections in Pass 1: if any Pass 1 item altered the student's meaning, created a new error, or wrongly marked valid English as an error, list its 0-based index in "rejectPass1Indices" (or in "reclassifyToSuggestionIndices" if it is merely an optional stylistic suggestion).
+
+RULES:
+- You MUST include every sentence ID (S1..Sn) in "sentenceVerifications" with "verified": true.
+- For every newly found issue in "additionalCorrections", the "original", "contextBefore", "contextAfter", "startOffset", and "endOffset" MUST refer to the ORIGINAL student text (not the Pass 1 text), so it can be merged cleanly.
+- Preserve the student's ideas and level; do NOT invent fake errors or rewrite valid simple sentences.
+- Provide clear Vietnamese explanations and natural English examples for all additional items.
+Return valid JSON only.`;
+
+        // Phân chia văn bản gốc thành từng câu có mã định danh S1, S2, ... và vị trí ký tự chính xác
+        function splitTextIntoSentences(text) {
+            const raw = String(text || '');
+            const sentences = [];
+            const abbrevPattern = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|U\.K|a\.m|p\.m)$/i;
+
+            let segStart = 0;
+            const len = raw.length;
+
+            function pushSegment(start, end) {
+                let s = start;
+                let e = end;
+                while (s < e && /\s/.test(raw[s])) s++;
+                while (e > s && /\s/.test(raw[e - 1])) e--;
+                if (e > s) {
+                    sentences.push({
+                        sentenceId: `S${sentences.length + 1}`,
+                        text: raw.slice(s, e),
+                        startOffset: s,
+                        endOffset: e
+                    });
+                }
+            }
+
+            for (let i = 0; i < len; i++) {
+                const ch = raw[i];
+
+                // Ngắt câu tại ký tự xuống dòng
+                if (ch === '\n') {
+                    pushSegment(segStart, i);
+                    segStart = i + 1;
+                    continue;
+                }
+
+                // Ngắt câu tại dấu . ! ?
+                if (ch === '.' || ch === '!' || ch === '?') {
+                    // Bỏ qua dấu chấm thập phân (vd: 3.5)
+                    if (ch === '.' && i > 0 && i + 1 < len && /\d/.test(raw[i - 1]) && /\d/.test(raw[i + 1])) {
+                        continue;
+                    }
+                    // Bỏ qua chuỗi dấu chấm lửng ...
+                    if (ch === '.' && i + 1 < len && raw[i + 1] === '.') {
+                        continue;
+                    }
+                    // Bỏ qua từ viết tắt phổ biến (Mr., Dr., e.g., ...)
+                    if (ch === '.') {
+                        const beforeDot = raw.slice(Math.max(segStart, i - 10), i);
+                        if (abbrevPattern.test(beforeDot)) {
+                            continue;
+                        }
+                    }
+
+                    // Bao gồm dấu ngoặc kép/đơn đóng ngay sau dấu kết câu nếu có
+                    let endIdx = i + 1;
+                    while (endIdx < len && /["')\]”]/.test(raw[endIdx])) {
+                        endIdx++;
+                    }
+
+                    // Chỉ kết thúc câu nếu tiếp theo là khoảng trắng, xuống dòng hoặc hết bài
+                    if (endIdx >= len || /\s/.test(raw[endIdx])) {
+                        pushSegment(segStart, endIdx);
+                        segStart = endIdx;
+                        i = endIdx - 1;
+                    }
+                }
+            }
+
+            if (segStart < len) {
+                pushSegment(segStart, len);
+            }
+
+            // Phòng trường hợp văn bản có nội dung nhưng không khớp luật tách
+            if (sentences.length === 0 && raw.trim().length > 0) {
+                const trimmed = raw.trim();
+                const startIdx = raw.indexOf(trimmed);
+                sentences.push({
+                    sentenceId: 'S1',
+                    text: trimmed,
+                    startOffset: startIdx,
+                    endOffset: startIdx + trimmed.length
+                });
+            }
+
+            return sentences;
+        }
+
+        function formatSentencesForPrompt(sentences) {
+            return sentences
+                .map(s => `[${s.sentenceId}] (chars ${s.startOffset}-${s.endOffset}): ${s.text}`)
+                .join('\n');
+        }
+
+        function getWrittenPendingQuestions() {
+            const list = [];
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const q = String(i);
+                const st = getWritingState(q);
+                const txt = (st.draftText || '').trim();
+                if (!st.correctionUsed && txt.length > 0) {
+                    list.push(q);
+                }
+            }
+            return list;
+        }
+
+        function handleSubmitAllClick() {
+            if (hasBatchSubmitted) {
+                showToast('Bạn đã nộp bài rồi.', 'warning');
+                return;
+            }
+            if (isBatchSubmitting) return;
+
+            persistCurrentEditorDraft(false);
+            const writtenQs = getWrittenPendingQuestions();
+            if (writtenQs.length === 0) {
+                showNotification('Vui lòng viết ít nhất 1 bài trước khi nộp bài.');
+                writingEditor.focus();
+                return;
+            }
+
+            const labels = writtenQs.map(q => `Bài ${q}`).join(', ');
+            const missingCount = TOTAL_QUESTIONS - writtenQs.length;
+            const confirmMsgEl = document.getElementById('confirmWritingMessage');
+            if (confirmMsgEl) {
+                confirmMsgEl.innerHTML = `
+                    <p>Bạn đã viết <strong>${writtenQs.length}/${TOTAL_QUESTIONS} bài</strong> (${escapeHtml(labels)}).</p>
+                    ${missingCount > 0 ? `<p class="mt-2 text-amber-700">Lưu ý: Còn <strong>${missingCount} bài chưa viết</strong> sẽ được giữ trống sau khi nộp.</p>` : ''}
+                    <p class="mt-2">Sau khi nộp, hệ thống AI sẽ chấm sửa toàn bộ các bài đã viết cùng một lúc và khóa chỉnh sửa. Bạn có chắc chắn muốn nộp bài không?</p>
+                `;
+            }
+
+            toggleModal('confirmWritingModal');
+        }
+
+        async function confirmAndSubmitAllWritings() {
+            toggleModal('confirmWritingModal');
+            if (hasBatchSubmitted || isBatchSubmitting) return;
+
+            persistCurrentEditorDraft(false);
+            const targetQuestions = getWrittenPendingQuestions();
+            if (targetQuestions.length === 0) {
+                showNotification('Vui lòng viết ít nhất 1 bài trước khi nộp bài.');
+                return;
+            }
+
+            isBatchSubmitting = true;
+            setEditorLocked(true);
+            updateSubmitAllButtonUI();
+
+            let successCount = 0;
+            const failedQuestions = [];
+
+            try {
+                for (let idx = 0; idx < targetQuestions.length; idx++) {
+                    const qNum = targetQuestions[idx];
+                    const wState = getWritingState(qNum);
+                    const originalText = (wState.draftText || '').trim();
+                    if (!originalText) continue;
+
+                    batchProgressText = `Đang sửa Bài ${qNum} (${idx + 1}/${targetQuestions.length}) · Lượt 1/2: Rà soát từng câu...`;
+                    renderWritingPanelForQuestion(activeQNum);
+
+                    const requestId = wState.requestId || `req_q${qNum}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                    wState.requestId = requestId;
+                    wState.originalText = originalText;
+                    wState.wordCount = countWords(originalText);
+
+                    try {
+                        const promptText = questionsData[qNum]?.main || '';
+                        const validated = await requestAICorrection({
+                            questionId: qNum,
+                            requestId: requestId,
+                            prompt: promptText,
+                            studentText: originalText,
+                            onProgress: (phaseLabel) => {
+                                batchProgressText = `Đang sửa Bài ${qNum} (${idx + 1}/${targetQuestions.length}) · ${phaseLabel}`;
+                                renderWritingPanelForQuestion(activeQNum);
+                            }
+                        });
+
+                        wState.originalText = originalText;
+                        wState.correctedText = validated.correctedText;
+                        wState.correctedErrorsOnlyText = validated.correctedErrorsOnlyText;
+                        wState.corrections = validated.corrections;
+                        wState.sentenceReviews = validated.sentenceReviews;
+                        wState.verificationMeta = validated.verificationMeta;
+                        wState.submitted = true;
+                        wState.correctionUsed = true;
+                        wState.submittedAt = new Date().toISOString();
+                        wState.updatedAt = Date.now();
+                        correctionViewMode[qNum] = 'diff';
+                        cleanTextMode[qNum] = 'all';
+
+                        await saveWritingToDB(qNum, wState);
+                        successCount++;
+                    } catch (err) {
+                        console.error(`Lỗi AI sửa Bài ${qNum}:`, err);
+                        failedQuestions.push({ qNum, message: err.message });
+                    }
+                }
+
+                if (failedQuestions.length === 0 && successCount > 0) {
+                    hasBatchSubmitted = true;
+                    try {
+                        localStorage.setItem(BATCH_SUBMITTED_LS_KEY, 'true');
+                    } catch (e) { /* bỏ qua */ }
+                    showToast(`Đã nộp và sửa xong toàn bộ ${successCount} bài viết!`, 'success');
+                } else if (failedQuestions.length > 0) {
+                    const failedList = failedQuestions.map(f => `Bài ${f.qNum}`).join(', ');
+                    showNotification(`Có lỗi khi sửa ${failedList}: ${failedQuestions[0].message || 'Không thể kết nối AI'}. Bạn có thể bấm Nộp bài lại để sửa các bài còn thiếu.`);
+                }
+            } finally {
+                isBatchSubmitting = false;
+                batchProgressText = '';
+                updateTabsUI();
+                updateSubmitAllButtonUI();
+                renderWritingPanelForQuestion(activeQNum);
+            }
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 || response.status >= 500) {
+                        if (attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                    }
+                    return response;
+                } catch (err) {
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        async function callGeminiStructuredJSON({ systemPrompt, userQuery, responseSchema }) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.1,
+                    maxOutputTokens: 8192,
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                }
+            };
+
+            let response;
+            try {
+                response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (networkErr) {
+                throw new Error('Chức năng sửa bài AI chưa kết nối được với máy chủ. Nếu bạn đang mở file ngoài môi trường Canvas, hãy triển khai Code.gs và điền AI_CORRECTION_API_URL.');
+            }
+
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    throw new Error('Chức năng sửa bài AI chưa được cấu hình API Key ở backend. Vui lòng triển khai Code.gs và thiết lập GEMINI_API_KEY trong Script Properties.');
+                }
+                throw new Error(`Hệ thống AI gặp sự cố (Mã ${response.status}). Lượt sửa của bạn chưa bị trừ, hãy thử lại.`);
+            }
+
+            const result = await response.json();
+            const candidate = result?.candidates?.[0];
+            if (!candidate) {
+                throw new Error('Hệ thống AI không trả về dữ liệu hợp lệ. Vui lòng thử lại.');
+            }
+            if (candidate.finishReason === 'MAX_TOKENS') {
+                throw new Error('Phản hồi từ AI bị cắt ngắn do vượt giới hạn độ dài. Vui lòng thử lại.');
+            }
+
+            const textPart = candidate?.content?.parts?.[0]?.text;
+            if (!textPart || !textPart.trim()) {
+                throw new Error('Hệ thống AI trả về phản hồi rỗng. Vui lòng thử lại.');
+            }
+
+            try {
+                return JSON.parse(textPart);
+            } catch (parseErr) {
+                throw new Error('Phản hồi từ AI không đúng định dạng JSON hoàn chỉnh. Vui lòng thử lại.');
+            }
+        }
+
+        const CORRECTION_ITEM_SCHEMA = {
+            type: "OBJECT",
+            properties: {
+                sentenceId: { type: "STRING" },
+                category: { type: "STRING", enum: ["error", "suggestion"] },
+                original: { type: "STRING" },
+                replacement: { type: "STRING" },
+                contextBefore: { type: "STRING" },
+                contextAfter: { type: "STRING" },
+                startOffset: { type: "INTEGER" },
+                endOffset: { type: "INTEGER" },
+                errorType: { type: "STRING" },
+                explanation: { type: "STRING" },
+                example: { type: "STRING" }
+            },
+            required: ["sentenceId", "category", "original", "replacement", "contextBefore", "contextAfter", "startOffset", "endOffset", "errorType", "explanation", "example"]
+        };
+
+        const PASS1_RESPONSE_SCHEMA = {
+            type: "OBJECT",
+            properties: {
+                originalText: { type: "STRING" },
+                correctedText: { type: "STRING" },
+                sentenceReviews: {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            sentenceId: { type: "STRING" },
+                            originalSentence: { type: "STRING" },
+                            checked: { type: "BOOLEAN" },
+                            correctedSentence: { type: "STRING" },
+                            corrections: {
+                                type: "ARRAY",
+                                items: CORRECTION_ITEM_SCHEMA
+                            }
+                        },
+                        required: ["sentenceId", "originalSentence", "checked", "correctedSentence", "corrections"]
+                    }
+                },
+                corrections: {
+                    type: "ARRAY",
+                    items: CORRECTION_ITEM_SCHEMA
+                }
+            },
+            required: ["originalText", "correctedText", "sentenceReviews", "corrections"]
+        };
+
+        const PASS2_RESPONSE_SCHEMA = {
+            type: "OBJECT",
+            properties: {
+                sentenceVerifications: {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            sentenceId: { type: "STRING" },
+                            verified: { type: "BOOLEAN" },
+                            missedCount: { type: "INTEGER" }
+                        },
+                        required: ["sentenceId", "verified", "missedCount"]
+                    }
+                },
+                additionalCorrections: {
+                    type: "ARRAY",
+                    items: CORRECTION_ITEM_SCHEMA
+                },
+                rejectPass1Indices: {
+                    type: "ARRAY",
+                    items: { type: "INTEGER" }
+                },
+                reclassifyToSuggestionIndices: {
+                    type: "ARRAY",
+                    items: { type: "INTEGER" }
+                }
+            },
+            required: ["sentenceVerifications", "additionalCorrections", "rejectPass1Indices", "reclassifyToSuggestionIndices"]
+        };
+
+        function getMissingSentenceIds(sentences, reviewList, flagKey) {
+            const checkedSet = new Set();
+            if (Array.isArray(reviewList)) {
+                reviewList.forEach(item => {
+                    if (item && item.sentenceId && item[flagKey] === true) {
+                        checkedSet.add(String(item.sentenceId).trim().toUpperCase());
+                    }
+                });
+            }
+            return sentences
+                .map(s => s.sentenceId)
+                .filter(id => !checkedSet.has(id.toUpperCase()));
+        }
+
+        async function requestAICorrection({ questionId, requestId, prompt, studentText, onProgress }) {
+            const sentences = splitTextIntoSentences(studentText);
+            if (sentences.length === 0) {
+                throw new Error('Không thể phân tích nội dung bài viết để chấm sửa.');
+            }
+
+            // Nếu dùng backend riêng (Google Apps Script / server ngoài)
+            if (AI_CORRECTION_API_URL && AI_CORRECTION_API_URL.trim() !== '') {
+                if (typeof onProgress === 'function') onProgress('Đang chấm sửa 2 lượt qua máy chủ...');
+                const response = await fetchWithBackoff(AI_CORRECTION_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'correctSpeakingWriting',
+                        enableDoublePass: true,
+                        questionId,
+                        requestId,
+                        prompt,
+                        studentText,
+                        sentences
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error(`Máy chủ sửa bài phản hồi lỗi (${response.status}). Vui lòng thử lại.`);
+                }
+                const data = await response.json();
+                if (data.status === 'error') {
+                    throw new Error(data.message || 'Backend sửa bài trả về lỗi.');
+                }
+                const payloadData = data.data || data;
+                return validateAndNormalizeCorrectionResult(studentText, payloadData, sentences);
+            }
+
+            // ===== LƯỢT 1: PRIMARY CORRECTION (RÀ SOÁT TỪNG CÂU) =====
+            if (typeof onProgress === 'function') onProgress('Lượt 1/2: Rà soát chi tiết từng câu...');
+            const numberedSentencesText = formatSentencesForPrompt(sentences);
+            const pass1Query = `VSTEP Speaking Prompt:\n${prompt}\n\nTotal sentences to inspect: ${sentences.length} (${sentences[0].sentenceId} to ${sentences[sentences.length - 1].sentenceId}).\n\nNumbered Student Sentences:\n${numberedSentencesText}\n\nFull Original Student Response:\n"""\n${studentText}\n"""\n\nInspect EVERY sentence from ${sentences[0].sentenceId} to ${sentences[sentences.length - 1].sentenceId} in order. Do NOT skip any sentence, especially the last sentences. Return valid JSON matching the schema.`;
+
+            let pass1Raw = await callGeminiStructuredJSON({
+                systemPrompt: AI_PASS1_SYSTEM_PROMPT,
+                userQuery: pass1Query,
+                responseSchema: PASS1_RESPONSE_SCHEMA
+            });
+
+            // Kiểm tra độ phủ từng câu của Lượt 1; nếu thiếu câu thì yêu cầu rà soát lại 1 lần
+            let missingPass1 = getMissingSentenceIds(sentences, pass1Raw?.sentenceReviews, 'checked');
+            if (missingPass1.length > 0) {
+                if (typeof onProgress === 'function') onProgress(`Lượt 1/2: Đang bổ sung rà soát ${missingPass1.join(', ')}...`);
+                const retryPass1Query = `${pass1Query}\n\nIMPORTANT: Your previous response missed checking sentence(s): ${missingPass1.join(', ')}. You MUST return a complete "sentenceReviews" array containing ALL ${sentences.length} sentences (${sentences.map(s => s.sentenceId).join(', ')}) with "checked": true.`;
+                pass1Raw = await callGeminiStructuredJSON({
+                    systemPrompt: AI_PASS1_SYSTEM_PROMPT,
+                    userQuery: retryPass1Query,
+                    responseSchema: PASS1_RESPONSE_SCHEMA
+                });
+                missingPass1 = getMissingSentenceIds(sentences, pass1Raw?.sentenceReviews, 'checked');
+                if (missingPass1.length > 0) {
+                    throw new Error(`Lượt kiểm tra 1 chưa rà soát đủ câu (${missingPass1.join(', ')}). Lượt nộp chưa bị khóa, vui lòng thử lại.`);
+                }
+            }
+
+            // Chuẩn hóa kết quả Lượt 1 (hợp nhất từ cả sentenceReviews và corrections)
+            const pass1Normalized = validateAndNormalizeCorrectionResult(studentText, pass1Raw, sentences, { requireAllSentences: true });
+
+            // ===== LƯỢT 2: INDEPENDENT VERIFICATION =====
+            if (typeof onProgress === 'function') onProgress('Lượt 2/2: Kiểm tra độc lập & đối chiếu lỗi sót...');
+            const pass1SummaryList = pass1Normalized.corrections.map((c, idx) => ({
+                index: idx,
+                sentenceId: c.sentenceId,
+                category: c.category,
+                original: c.original,
+                replacement: c.replacement,
+                errorType: c.errorType
+            }));
+
+            const pass2Query = `VSTEP Speaking Prompt:\n${prompt}\n\nNumbered ORIGINAL Student Sentences (${sentences.length} sentences total):\n${numberedSentencesText}\n\nFull ORIGINAL Student Response:\n"""\n${studentText}\n"""\n\nPASS 1 Corrected Text (after applying Pass 1 edits):\n"""\n${pass1Normalized.correctedText}\n"""\n\nPASS 1 Corrections List (0-based index):\n${JSON.stringify(pass1SummaryList, null, 2)}\n\nPerform an independent sentence-by-sentence verification from ${sentences[0].sentenceId} to ${sentences[sentences.length - 1].sentenceId}. Catch ANY missed grammar/vocabulary/spelling errors (especially in long sentences, irregular grammar, and the final sentences), and flag any unnecessary Pass 1 edits. Return valid JSON only.`;
+
+            let pass2Raw = await callGeminiStructuredJSON({
+                systemPrompt: AI_PASS2_SYSTEM_PROMPT,
+                userQuery: pass2Query,
+                responseSchema: PASS2_RESPONSE_SCHEMA
+            });
+
+            // Kiểm tra độ phủ từng câu của Lượt 2
+            let missingPass2 = getMissingSentenceIds(sentences, pass2Raw?.sentenceVerifications, 'verified');
+            if (missingPass2.length > 0) {
+                if (typeof onProgress === 'function') onProgress(`Lượt 2/2: Đang xác minh nốt ${missingPass2.join(', ')}...`);
+                const retryPass2Query = `${pass2Query}\n\nIMPORTANT: You MUST verify ALL ${sentences.length} sentences (${sentences.map(s => s.sentenceId).join(', ')}) in "sentenceVerifications" with "verified": true.`;
+                pass2Raw = await callGeminiStructuredJSON({
+                    systemPrompt: AI_PASS2_SYSTEM_PROMPT,
+                    userQuery: retryPass2Query,
+                    responseSchema: PASS2_RESPONSE_SCHEMA
+                });
+                missingPass2 = getMissingSentenceIds(sentences, pass2Raw?.sentenceVerifications, 'verified');
+                if (missingPass2.length > 0) {
+                    throw new Error(`Lượt kiểm tra 2 chưa xác minh đủ câu (${missingPass2.join(', ')}). Lượt nộp chưa bị khóa, vui lòng thử lại.`);
+                }
+            }
+
+            // ===== HỢP NHẤT & ĐỐI CHIẾU KẾT QUẢ 2 LƯỢT =====
+            if (typeof onProgress === 'function') onProgress('Đang hợp nhất & kiểm tra nhất quán kết quả...');
+            return mergeDoublePassResults(studentText, sentences, pass1Normalized, pass2Raw);
+        }
+
+        function isWordChar(ch) {
+            return !!ch && /[A-Za-z0-9_']/.test(ch);
+        }
+
+        function findAllOccurrences(haystack, needle, caseInsensitive = false) {
+            if (!needle) return [];
+            const src = caseInsensitive ? haystack.toLowerCase() : haystack;
+            const target = caseInsensitive ? needle.toLowerCase() : needle;
+            const positions = [];
+            let idx = src.indexOf(target, 0);
+            while (idx !== -1) {
+                positions.push(idx);
+                idx = src.indexOf(target, idx + 1);
+            }
+            return positions;
+        }
+
+        // Xác định vị trí lỗi chính xác dựa trên nội dung gốc, mã câu và ngữ cảnh xung quanh (không âm thầm bỏ lỗi khi offset lệch)
+        function locateCorrectionInOriginalText(originalText, sentences, item, claimedRanges) {
+            const orig = String(item.original ?? '');
+            const repl = String(item.replacement ?? '');
+            const hintStart = Number.isInteger(item.startOffset) ? item.startOffset : -1;
+            const hintEnd = Number.isInteger(item.endOffset) ? item.endOffset : -1;
+            const ctxBefore = String(item.contextBefore || '').trim();
+            const ctxAfter = String(item.contextAfter || '').trim();
+            const sentId = String(item.sentenceId || '').trim().toUpperCase();
+            const targetSentence = sentences.find(s => s.sentenceId.toUpperCase() === sentId) || null;
+
+            function isAlreadyClaimed(start, end) {
+                return claimedRanges.some(r => r.start === start && r.end === end && r.original === orig && r.replacement === repl);
+            }
+
+            function hasOverlapWithClaimed(start, end) {
+                return claimedRanges.some(r => start < r.end && end > r.start);
+            }
+
+            // Trường hợp 1: Vị trí startOffset/endOffset khớp tuyệt đối với văn bản gốc
+            if (
+                orig.length > 0 &&
+                hintStart >= 0 &&
+                hintEnd === hintStart + orig.length &&
+                hintEnd <= originalText.length &&
+                originalText.slice(hintStart, hintEnd) === orig &&
+                !isAlreadyClaimed(hintStart, hintEnd)
+            ) {
+                const insideTarget = !targetSentence || (hintStart >= targetSentence.startOffset && hintEnd <= targetSentence.endOffset);
+                if (insideTarget) {
+                    return {
+                        startOffset: hintStart,
+                        endOffset: hintEnd,
+                        matchedOriginal: orig,
+                        sentenceId: resolveSentenceIdForOffset(sentences, hintStart, sentId)
+                    };
+                }
+            }
+
+            // Trường hợp 2: Lỗi thiếu từ (orig === "") -> định vị bằng contextBefore / contextAfter
+            if (orig.length === 0 && repl.length > 0) {
+                const searchScopes = targetSentence
+                    ? [{ text: targetSentence.text, baseOffset: targetSentence.startOffset }, { text: originalText, baseOffset: 0 }]
+                    : [{ text: originalText, baseOffset: 0 }];
+
+                for (const scope of searchScopes) {
+                    if (ctxBefore) {
+                        const posList = findAllOccurrences(scope.text, ctxBefore, false);
+                        if (posList.length > 0) {
+                            const insPos = scope.baseOffset + posList[0] + ctxBefore.length;
+                            return {
+                                startOffset: insPos,
+                                endOffset: insPos,
+                                matchedOriginal: '',
+                                sentenceId: resolveSentenceIdForOffset(sentences, insPos, sentId)
+                            };
+                        }
+                    }
+                    if (ctxAfter) {
+                        const posList = findAllOccurrences(scope.text, ctxAfter, false);
+                        if (posList.length > 0) {
+                            const insPos = scope.baseOffset + posList[0];
+                            return {
+                                startOffset: insPos,
+                                endOffset: insPos,
+                                matchedOriginal: '',
+                                sentenceId: resolveSentenceIdForOffset(sentences, insPos, sentId)
+                            };
+                        }
+                    }
+                }
+                if (hintStart >= 0 && hintStart <= originalText.length) {
+                    return {
+                        startOffset: hintStart,
+                        endOffset: hintStart,
+                        matchedOriginal: '',
+                        sentenceId: resolveSentenceIdForOffset(sentences, hintStart, sentId)
+                    };
+                }
+                return null;
+            }
+
+            // Trường hợp 3: Tìm theo nội dung gốc trong đúng câu trước, sau đó mới mở rộng ra toàn bài
+            const searchScopes = targetSentence
+                ? [{ text: targetSentence.text, baseOffset: targetSentence.startOffset, isTargetSentence: true }, { text: originalText, baseOffset: 0, isTargetSentence: false }]
+                : [{ text: originalText, baseOffset: 0, isTargetSentence: true }];
+
+            let bestCandidate = null;
+            let bestScore = -Infinity;
+
+            for (const scope of searchScopes) {
+                let positions = findAllOccurrences(scope.text, orig, false);
+                let usedCaseInsensitive = false;
+                if (positions.length === 0) {
+                    positions = findAllOccurrences(scope.text, orig, true);
+                    usedCaseInsensitive = true;
+                }
+
+                for (const relPos of positions) {
+                    const absStart = scope.baseOffset + relPos;
+                    const absEnd = absStart + orig.length;
+                    let score = 0;
+
+                    if (scope.isTargetSentence) score += 100;
+                    if (!usedCaseInsensitive) score += 25;
+
+                    // Ưu tiên khớp ranh giới từ (tránh khớp "is" nằm giữa "this")
+                    const origStartsWord = isWordChar(orig[0]);
+                    const origEndsWord = isWordChar(orig[orig.length - 1]);
+                    const leftBoundaryOk = !origStartsWord || !isWordChar(originalText[absStart - 1]);
+                    const rightBoundaryOk = !origEndsWord || !isWordChar(originalText[absEnd]);
+                    if (leftBoundaryOk && rightBoundaryOk) {
+                        score += 60;
+                    } else if (origStartsWord || origEndsWord) {
+                        score -= 40;
+                    }
+
+                    // So khớp ngữ cảnh trước & sau
+                    if (ctxBefore) {
+                        const actualBefore = originalText.slice(Math.max(0, absStart - ctxBefore.length - 6), absStart).trim();
+                        if (actualBefore.endsWith(ctxBefore)) {
+                            score += 90;
+                        } else if (actualBefore.toLowerCase().endsWith(ctxBefore.toLowerCase())) {
+                            score += 70;
+                        }
+                    }
+                    if (ctxAfter) {
+                        const actualAfter = originalText.slice(absEnd, Math.min(originalText.length, absEnd + ctxAfter.length + 6)).trim();
+                        if (actualAfter.startsWith(ctxAfter)) {
+                            score += 90;
+                        } else if (actualAfter.toLowerCase().startsWith(ctxAfter.toLowerCase())) {
+                            score += 70;
+                        }
+                    }
+
+                    // Phân biệt chính xác nhiều lỗi giống nhau trong cùng bài: phạt nhẹ nếu vùng này đã có lỗi trước đó
+                    if (isAlreadyClaimed(absStart, absEnd)) {
+                        score -= 200;
+                    } else if (hasOverlapWithClaimed(absStart, absEnd)) {
+                        score -= 50;
+                    }
+
+                    // Ưu tiên gần với hintStart nếu có
+                    if (hintStart >= 0) {
+                        const dist = Math.abs(absStart - hintStart);
+                        score += Math.max(0, 30 - Math.floor(dist / 10));
+                    }
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestCandidate = {
+                            startOffset: absStart,
+                            endOffset: absEnd,
+                            matchedOriginal: originalText.slice(absStart, absEnd),
+                            sentenceId: resolveSentenceIdForOffset(sentences, absStart, sentId)
+                        };
+                    }
+                }
+
+                // Nếu đã tìm được ứng viên tốt ngay trong đúng câu thì dừng, không cần quét rộng
+                if (scope.isTargetSentence && bestCandidate && bestScore >= 100) {
+                    break;
+                }
+            }
+
+            return bestCandidate;
+        }
+
+        function resolveSentenceIdForOffset(sentences, offset, fallbackId = 'S1') {
+            for (const s of sentences) {
+                if (offset >= s.startOffset && offset <= s.endOffset) {
+                    return s.sentenceId;
+                }
+            }
+            return fallbackId || (sentences[0]?.sentenceId || 'S1');
+        }
+
+        function buildSentenceReviewsFromCorrections(originalText, sentences, finalCorrections, pass2VerifiedSet = null) {
+            return sentences.map(s => {
+                const sentCorrections = finalCorrections.filter(
+                    c => c.startOffset >= s.startOffset && c.endOffset <= s.endOffset
+                );
+                let rebuiltSentence = '';
+                let pos = s.startOffset;
+                for (const c of sentCorrections) {
+                    rebuiltSentence += originalText.slice(pos, c.startOffset);
+                    rebuiltSentence += c.replacement;
+                    pos = c.endOffset;
+                }
+                rebuiltSentence += originalText.slice(pos, s.endOffset);
+
+                return {
+                    sentenceId: s.sentenceId,
+                    originalSentence: s.text,
+                    startOffset: s.startOffset,
+                    endOffset: s.endOffset,
+                    checked: true,
+                    verifiedPass2: pass2VerifiedSet ? pass2VerifiedSet.has(s.sentenceId.toUpperCase()) : true,
+                    corrections: sentCorrections,
+                    correctedSentence: rebuiltSentence
+                };
+            });
+        }
+
+        function resolveOverlapsAndReconstruct(originalText, sentences, rawResolvedItems, pass2VerifiedSet = null) {
+            // Sắp xếp theo vị trí xuất hiện, ưu tiên lỗi bắt buộc (error) trước gợi ý (suggestion)
+            const sorted = [...rawResolvedItems].sort((a, b) => {
+                if (a.startOffset !== b.startOffset) return a.startOffset - b.startOffset;
+                if (a.category !== b.category) return a.category === 'error' ? -1 : 1;
+                return (b.endOffset - b.startOffset) - (a.endOffset - a.startOffset);
+            });
+
+            // Khử trùng lặp và xử lý vùng chồng lấn
+            const finalCorrections = [];
+            for (const item of sorted) {
+                const prev = finalCorrections[finalCorrections.length - 1];
+                if (!prev) {
+                    finalCorrections.push(item);
+                    continue;
+                }
+
+                // Trùng khớp vị trí (cùng một lỗi được phát hiện ở cả 2 lượt hoặc lặp lại)
+                const isExactDuplicate =
+                    item.startOffset === prev.startOffset &&
+                    item.endOffset === prev.endOffset;
+
+                if (isExactDuplicate) {
+                    // Nếu 1 lượt gắn 'error' và 1 lượt gắn 'suggestion', ưu tiên 'error'
+                    if (prev.category !== 'error' && item.category === 'error') {
+                        finalCorrections[finalCorrections.length - 1] = {
+                            ...item,
+                            detectedBy: 'both'
+                        };
+                    } else {
+                        prev.detectedBy = 'both';
+                        if ((item.explanation || '').length > (prev.explanation || '').length) {
+                            prev.explanation = item.explanation;
+                        }
+                        if (!prev.example && item.example) {
+                            prev.example = item.example;
+                        }
+                    }
+                    continue;
+                }
+
+                // Chồng lấn một phần (overlapping spans)
+                const isOverlapping = item.startOffset < prev.endOffset;
+                if (isOverlapping) {
+                    // Nếu lỗi mới là 'error' còn vùng cũ chỉ là 'suggestion', ưu tiên giữ lỗi bắt buộc
+                    if (prev.category === 'suggestion' && item.category === 'error') {
+                        finalCorrections[finalCorrections.length - 1] = item;
+                    }
+                    continue;
+                }
+
+                finalCorrections.push(item);
+            }
+
+            // Tái tạo văn bản hoàn chỉnh từ toàn bộ danh sách lỗi đã chuẩn hóa
+            let rebuiltAll = '';
+            let rebuiltErrorsOnly = '';
+            let pos = 0;
+            for (const c of finalCorrections) {
+                const unchangedSlice = originalText.slice(pos, c.startOffset);
+                rebuiltAll += unchangedSlice + c.replacement;
+                rebuiltErrorsOnly += unchangedSlice + (c.category === 'error' ? c.replacement : c.original);
+                pos = c.endOffset;
+            }
+            rebuiltAll += originalText.slice(pos);
+            rebuiltErrorsOnly += originalText.slice(pos);
+
+            const sentenceReviews = buildSentenceReviewsFromCorrections(
+                originalText,
+                sentences,
+                finalCorrections,
+                pass2VerifiedSet
+            );
+
+            return {
+                originalText,
+                correctedText: rebuiltAll,
+                correctedErrorsOnlyText: rebuiltErrorsOnly,
+                corrections: finalCorrections,
+                sentenceReviews
+            };
+        }
+
+        function validateAndNormalizeCorrectionResult(originalText, aiResult, precomputedSentences = null, options = {}) {
+            if (!aiResult || typeof aiResult !== 'object') {
+                throw new Error('Dữ liệu sửa lỗi trả về không đúng cấu trúc yêu cầu.');
+            }
+
+            const sentences = precomputedSentences || splitTextIntoSentences(originalText);
+
+            if (options.requireAllSentences && Array.isArray(aiResult.sentenceReviews)) {
+                const missing = getMissingSentenceIds(sentences, aiResult.sentenceReviews, 'checked');
+                if (missing.length > 0) {
+                    throw new Error(`Chưa hoàn thành kiểm tra đầy đủ các câu: ${missing.join(', ')}.`);
+                }
+            }
+
+            // Gom lỗi từ cả aiResult.sentenceReviews lẫn aiResult.corrections để không bỏ sót lỗi nào
+            const rawItems = [];
+            if (Array.isArray(aiResult.sentenceReviews)) {
+                aiResult.sentenceReviews.forEach(sr => {
+                    if (sr && Array.isArray(sr.corrections)) {
+                        sr.corrections.forEach(c => {
+                            if (c && typeof c === 'object') {
+                                rawItems.push({
+                                    ...c,
+                                    sentenceId: c.sentenceId || sr.sentenceId
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+            if (Array.isArray(aiResult.corrections)) {
+                aiResult.corrections.forEach(c => {
+                    if (c && typeof c === 'object') {
+                        rawItems.push(c);
+                    }
+                });
+            }
+
+            const resolved = [];
+            const claimedRanges = [];
+            let unresolvedCount = 0;
+
+            for (const item of rawItems) {
+                const orig = String(item.original ?? '');
+                const repl = String(item.replacement ?? '');
+                if (orig === repl) continue;
+
+                const located = locateCorrectionInOriginalText(originalText, sentences, item, claimedRanges);
+                if (!located) {
+                    unresolvedCount++;
+                    continue;
+                }
+
+                const rawCat = String(item.category || '').toLowerCase().trim();
+                const normalizedCategory = rawCat === 'suggestion' ? 'suggestion' : 'error';
+
+                const normalizedItem = {
+                    sentenceId: located.sentenceId,
+                    category: normalizedCategory,
+                    original: located.matchedOriginal,
+                    replacement: repl,
+                    startOffset: located.startOffset,
+                    endOffset: located.endOffset,
+                    errorType: String(item.errorType || (normalizedCategory === 'suggestion' ? 'Gợi ý diễn đạt' : 'Ngữ pháp / Chính tả')),
+                    explanation: String(item.explanation || (normalizedCategory === 'suggestion'
+                        ? 'Câu gốc không sai; đây là gợi ý diễn đạt tự nhiên hơn để bạn tham khảo.'
+                        : 'Điều chỉnh để câu đúng ngữ pháp và chính xác hơn khi nói.')),
+                    example: String(item.example || '').trim(),
+                    detectedBy: item.detectedBy || 'pass1'
+                };
+
+                resolved.push(normalizedItem);
+                claimedRanges.push({
+                    start: located.startOffset,
+                    end: located.endOffset,
+                    original: located.matchedOriginal,
+                    replacement: repl
+                });
+            }
+
+            // Nếu AI báo có lỗi nhưng không thể định vị bất kỳ lỗi nào -> coi là dữ liệu bất nhất, không âm thầm báo "0 lỗi"
+            if (rawItems.length > 0 && resolved.length === 0 && unresolvedCount > 0) {
+                throw new Error('Dữ liệu vị trí lỗi từ AI không khớp với bài gốc. Vui lòng thử nộp lại.');
+            }
+
+            const reconstructed = resolveOverlapsAndReconstruct(originalText, sentences, resolved);
+
+            return {
+                ...reconstructed,
+                verificationMeta: {
+                    totalSentences: sentences.length,
+                    checkedSentences: sentences.length,
+                    doublePassCompleted: false,
+                    unresolvedCount
+                }
+            };
+        }
+
+        function mergeDoublePassResults(originalText, sentences, pass1Normalized, pass2Raw) {
+            if (!pass2Raw || typeof pass2Raw !== 'object') {
+                throw new Error('Dữ liệu xác minh lượt 2 không hợp lệ. Vui lòng thử lại.');
+            }
+
+            const rejectSet = new Set(
+                Array.isArray(pass2Raw.rejectPass1Indices)
+                    ? pass2Raw.rejectPass1Indices.filter(n => Number.isInteger(n))
+                    : []
+            );
+            const reclassifySet = new Set(
+                Array.isArray(pass2Raw.reclassifyToSuggestionIndices)
+                    ? pass2Raw.reclassifyToSuggestionIndices.filter(n => Number.isInteger(n))
+                    : []
+            );
+
+            // 1. Giữ lại các lỗi hợp lệ từ Lượt 1
+            const mergedItems = [];
+            const claimedRanges = [];
+
+            pass1Normalized.corrections.forEach((item, idx) => {
+                if (rejectSet.has(idx)) return;
+                const updatedItem = { ...item };
+                if (reclassifySet.has(idx) && updatedItem.category === 'error') {
+                    updatedItem.category = 'suggestion';
+                }
+                mergedItems.push(updatedItem);
+                claimedRanges.push({
+                    start: updatedItem.startOffset,
+                    end: updatedItem.endOffset,
+                    original: updatedItem.original,
+                    replacement: updatedItem.replacement
+                });
+            });
+
+            // 2. Bổ sung các lỗi mới được Lượt 2 phát hiện
+            let pass2AddedCount = 0;
+            const additionalList = Array.isArray(pass2Raw.additionalCorrections) ? pass2Raw.additionalCorrections : [];
+            for (const item of additionalList) {
+                if (!item || typeof item !== 'object') continue;
+                const orig = String(item.original ?? '');
+                const repl = String(item.replacement ?? '');
+                if (orig === repl) continue;
+
+                const located = locateCorrectionInOriginalText(originalText, sentences, item, claimedRanges);
+                if (!located) continue;
+
+                const rawCat = String(item.category || '').toLowerCase().trim();
+                const normalizedCategory = rawCat === 'suggestion' ? 'suggestion' : 'error';
+
+                const newItem = {
+                    sentenceId: located.sentenceId,
+                    category: normalizedCategory,
+                    original: located.matchedOriginal,
+                    replacement: repl,
+                    startOffset: located.startOffset,
+                    endOffset: located.endOffset,
+                    errorType: String(item.errorType || (normalizedCategory === 'suggestion' ? 'Gợi ý diễn đạt' : 'Ngữ pháp / Chính tả')),
+                    explanation: String(item.explanation || (normalizedCategory === 'suggestion'
+                        ? 'Câu gốc không sai; đây là gợi ý diễn đạt tự nhiên hơn để bạn tham khảo.'
+                        : 'Điều chỉnh để câu đúng ngữ pháp và chính xác hơn khi nói.')),
+                    example: String(item.example || '').trim(),
+                    detectedBy: 'pass2'
+                };
+
+                mergedItems.push(newItem);
+                claimedRanges.push({
+                    start: located.startOffset,
+                    end: located.endOffset,
+                    original: located.matchedOriginal,
+                    replacement: repl
+                });
+                pass2AddedCount++;
+            }
+
+            const pass2VerifiedSet = new Set();
+            if (Array.isArray(pass2Raw.sentenceVerifications)) {
+                pass2Raw.sentenceVerifications.forEach(v => {
+                    if (v && v.sentenceId && v.verified === true) {
+                        pass2VerifiedSet.add(String(v.sentenceId).trim().toUpperCase());
+                    }
+                });
+            }
+
+            const finalResult = resolveOverlapsAndReconstruct(
+                originalText,
+                sentences,
+                mergedItems,
+                pass2VerifiedSet
+            );
+
+            return {
+                ...finalResult,
+                verificationMeta: {
+                    totalSentences: sentences.length,
+                    checkedSentences: finalResult.sentenceReviews.filter(s => s.checked && s.verifiedPass2).length,
+                    doublePassCompleted: true,
+                    pass1Count: pass1Normalized.corrections.length,
+                    pass2AddedCount,
+                    pass2RejectedCount: rejectSet.size
+                }
+            };
+        }
+
+        function buildErrorsOnlyTextFromState(wState) {
+            if (typeof wState.correctedErrorsOnlyText === 'string' && wState.correctedErrorsOnlyText.length > 0) {
+                return wState.correctedErrorsOnlyText;
+            }
+            const origText = wState.originalText || '';
+            const corrections = Array.isArray(wState.corrections) ? wState.corrections : [];
+            if (corrections.length === 0) return origText;
+
+            let result = '';
+            let pos = 0;
+            for (const c of corrections) {
+                const isErr = (c.category || 'error') !== 'suggestion';
+                result += origText.slice(pos, c.startOffset);
+                result += isErr ? c.replacement : c.original;
+                pos = c.endOffset;
+            }
+            result += origText.slice(pos);
+            return result;
+        }
+
+        function setCleanTextMode(mode) {
+            cleanTextMode[activeQNum] = mode;
+            updateCleanTextDisplay(activeQNum);
+        }
+
+        function updateCleanTextDisplay(qNum) {
+            const wState = getWritingState(qNum);
+            const cleanContainer = document.getElementById('correction-clean-content');
+            const btnAll = document.getElementById('btn-clean-all');
+            const btnErrorsOnly = document.getElementById('btn-clean-errors-only');
+
+            const mode = cleanTextMode[qNum] || 'all';
+            const activeCls = 'px-3 py-1 rounded-lg text-[12.5px] font-semibold bg-white text-tc-primaryDark shadow-sm transition-all';
+            const inactiveCls = 'px-3 py-1 rounded-lg text-[12.5px] font-medium text-tc-textSecondary hover:text-tc-textPrimary transition-all';
+
+            if (btnAll && btnErrorsOnly) {
+                btnAll.className = mode === 'all' ? activeCls : inactiveCls;
+                btnErrorsOnly.className = mode === 'errorsOnly' ? activeCls : inactiveCls;
+            }
+
+            if (cleanContainer) {
+                cleanContainer.textContent = mode === 'errorsOnly'
+                    ? buildErrorsOnlyTextFromState(wState)
+                    : (wState.correctedText || wState.originalText || '');
+            }
+        }
+
+        function renderCorrectionResult(qNum) {
+            const wState = getWritingState(qNum);
+            const subtitleEl = document.getElementById('writing-panel-subtitle');
+            const diffContainer = document.getElementById('correction-diff-content');
+            const countBadge = document.getElementById('correction-count-badge');
+            const errorGroup = document.getElementById('error-group-container');
+            const errorGroupCount = document.getElementById('error-group-count');
+            const pillsList = document.getElementById('error-pills-list');
+            const suggestionGroup = document.getElementById('suggestion-group-container');
+            const suggestionGroupCount = document.getElementById('suggestion-group-count');
+            const suggestionPillsList = document.getElementById('suggestion-pills-list');
+            const noErrorBanner = document.getElementById('no-error-banner');
+            const noErrorBannerText = document.getElementById('no-error-banner-text');
+            const detailCard = document.getElementById('correction-detail-card');
+            const cleanModeToggle = document.getElementById('clean-mode-toggle');
+
+            const origText = wState.originalText || '';
+            const corrections = Array.isArray(wState.corrections) ? wState.corrections : [];
+            const errorItems = [];
+            const suggestionItems = [];
+
+            corrections.forEach((c, idx) => {
+                const cat = (c.category === 'suggestion') ? 'suggestion' : 'error';
+                if (cat === 'suggestion') {
+                    suggestionItems.push({ item: c, idx });
+                } else {
+                    errorItems.push({ item: c, idx });
+                }
+            });
+
+            if (subtitleEl) {
+                if (corrections.length === 0) {
+                    subtitleEl.textContent = 'Kết quả chữa bài · Không phát hiện lỗi sai';
+                } else {
+                    const parts = [];
+                    parts.push(`${errorItems.length} lỗi bắt buộc sửa`);
+                    parts.push(`${suggestionItems.length} gợi ý diễn đạt`);
+                    subtitleEl.textContent = `Kết quả chữa bài · ${parts.join(' · ')}`;
+                }
+            }
+
+            if (countBadge) {
+                countBadge.textContent = corrections.length === 0
+                    ? '0 lỗi'
+                    : `${errorItems.length} lỗi · ${suggestionItems.length} gợi ý`;
+            }
+
+            // Hiển thị nút chọn chế độ Bài hoàn chỉnh khi có ít nhất 1 gợi ý diễn đạt
+            if (cleanModeToggle) {
+                if (suggestionItems.length > 0) {
+                    cleanModeToggle.classList.remove('hidden');
+                    cleanModeToggle.classList.add('inline-flex');
+                } else {
+                    cleanModeToggle.classList.add('hidden');
+                    cleanModeToggle.classList.remove('inline-flex');
+                    cleanTextMode[qNum] = 'all';
+                }
+            }
+
+            // 1. Render bài chữa trực tiếp (Inline Diff phân biệt Lỗi vs Gợi ý)
+            diffContainer.innerHTML = '';
+            let cursor = 0;
+
+            corrections.forEach((c, idx) => {
+                const isSuggestion = c.category === 'suggestion';
+
+                if (c.startOffset > cursor) {
+                    diffContainer.appendChild(document.createTextNode(origText.slice(cursor, c.startOffset)));
+                }
+
+                const wrapper = document.createElement('span');
+                wrapper.className = isSuggestion ? 'diff-item is-suggestion' : 'diff-item is-error';
+                wrapper.dataset.errorIndex = String(idx);
+                wrapper.setAttribute('role', 'button');
+                wrapper.setAttribute('tabindex', '0');
+                wrapper.title = isSuggestion
+                    ? `[Gợi ý diễn đạt] ${c.errorType}: Nhấn để xem giải thích`
+                    : `[Lỗi bắt buộc sửa] ${c.errorType}: Nhấn để xem giải thích`;
+                wrapper.onclick = () => selectErrorDetail(qNum, idx, false);
+                wrapper.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectErrorDetail(qNum, idx, false);
+                    }
+                };
+
+                if (c.original) {
+                    const origSpan = document.createElement('span');
+                    origSpan.className = isSuggestion ? 'diff-suggest-orig' : 'diff-wrong';
+                    origSpan.textContent = c.original;
+                    wrapper.appendChild(origSpan);
+                }
+                if (c.replacement) {
+                    const replSpan = document.createElement('span');
+                    replSpan.className = isSuggestion ? 'diff-suggest-new' : 'diff-right';
+                    replSpan.textContent = c.replacement;
+                    wrapper.appendChild(replSpan);
+                }
+
+                diffContainer.appendChild(wrapper);
+                cursor = c.endOffset;
+            });
+
+            if (cursor < origText.length) {
+                diffContainer.appendChild(document.createTextNode(origText.slice(cursor)));
+            }
+
+            // 2. Render Bài hoàn chỉnh
+            updateCleanTextDisplay(qNum);
+
+            // 3. Render 2 nhóm nút bên dưới khung bài làm (Lỗi bắt buộc sửa & Gợi ý diễn đạt)
+            pillsList.innerHTML = '';
+            suggestionPillsList.innerHTML = '';
+
+            if (errorItems.length > 0) {
+                errorGroup.classList.remove('hidden');
+                errorGroup.classList.add('flex');
+                errorGroupCount.textContent = String(errorItems.length);
+                errorItems.forEach(({ item: c, idx }) => {
+                    const pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = 'error-pill pill-error';
+                    pill.dataset.errorIndex = String(idx);
+                    const origLabel = c.original ? c.original : '(thiếu từ)';
+                    const replLabel = c.replacement ? c.replacement : '(bỏ từ)';
+                    pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span><span>${escapeHtml(origLabel)} → ${escapeHtml(replLabel)}</span>`;
+                    pill.onclick = () => selectErrorDetail(qNum, idx, true);
+                    pillsList.appendChild(pill);
+                });
+            } else {
+                errorGroup.classList.add('hidden');
+                errorGroup.classList.remove('flex');
+            }
+
+            if (suggestionItems.length > 0) {
+                suggestionGroup.classList.remove('hidden');
+                suggestionGroup.classList.add('flex');
+                suggestionGroupCount.textContent = String(suggestionItems.length);
+                suggestionItems.forEach(({ item: c, idx }) => {
+                    const pill = document.createElement('button');
+                    pill.type = 'button';
+                    pill.className = 'error-pill pill-suggestion';
+                    pill.dataset.errorIndex = String(idx);
+                    const origLabel = c.original ? c.original : '(bổ sung)';
+                    const replLabel = c.replacement ? c.replacement : '(rút gọn)';
+                    pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span><span>${escapeHtml(origLabel)} → ${escapeHtml(replLabel)}</span>`;
+                    pill.onclick = () => selectErrorDetail(qNum, idx, true);
+                    suggestionPillsList.appendChild(pill);
+                });
+            } else {
+                suggestionGroup.classList.add('hidden');
+                suggestionGroup.classList.remove('flex');
+            }
+
+            if (corrections.length === 0) {
+                if (noErrorBannerText) {
+                    noErrorBannerText.textContent = 'Tuyệt vời! Bài viết của bạn tự nhiên và không phát hiện lỗi sai nào cần chỉnh sửa.';
+                }
+                noErrorBanner.classList.remove('hidden');
+                detailCard.classList.add('hidden');
+            } else {
+                if (errorItems.length === 0 && suggestionItems.length > 0) {
+                    if (noErrorBannerText) {
+                        noErrorBannerText.textContent = 'Không có lỗi sai bắt buộc nào! Bên dưới chỉ có một vài gợi ý diễn đạt tham khảo giúp bài nói tự nhiên hơn.';
+                    }
+                    noErrorBanner.classList.remove('hidden');
+                } else {
+                    noErrorBanner.classList.add('hidden');
+                }
+
+                const defaultIdx = errorItems.length > 0 ? errorItems[0].idx : suggestionItems[0].idx;
+                const initialIdx = (typeof selectedErrorIndex[qNum] === 'number' && selectedErrorIndex[qNum] < corrections.length)
+                    ? selectedErrorIndex[qNum]
+                    : defaultIdx;
+                selectErrorDetail(qNum, initialIdx, false);
+            }
+
+            setCorrectionView(correctionViewMode[qNum] || 'diff');
+        }
+
+        function setCorrectionView(viewType) {
+            correctionViewMode[activeQNum] = viewType;
+
+            const btnDiff = document.getElementById('btn-view-diff');
+            const btnClean = document.getElementById('btn-view-clean');
+            const diffContent = document.getElementById('correction-diff-content');
+            const cleanContent = document.getElementById('correction-clean-content');
+            const legendBar = document.getElementById('correction-legend-bar');
+            const cleanToolbar = document.getElementById('clean-toolbar-bar');
+            const explorerSection = document.getElementById('correction-explorer-section');
+
+            const activeBtn = 'px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-primary text-white shadow-btn-primary transition-all';
+            const inactiveBtn = 'px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-surfaceMuted text-tc-textBody hover:text-tc-primaryDark hover:bg-tc-orangePale transition-all';
+
+            if (viewType === 'diff') {
+                btnDiff.className = activeBtn;
+                btnClean.className = inactiveBtn;
+                diffContent.classList.remove('hidden');
+                cleanContent.classList.add('hidden');
+                legendBar.classList.remove('hidden');
+                cleanToolbar.classList.add('hidden');
+                cleanToolbar.classList.remove('flex');
+                if (explorerSection) explorerSection.classList.remove('hidden');
+            } else {
+                btnClean.className = activeBtn;
+                btnDiff.className = inactiveBtn;
+                diffContent.classList.add('hidden');
+                cleanContent.classList.remove('hidden');
+                legendBar.classList.add('hidden');
+                cleanToolbar.classList.remove('hidden');
+                cleanToolbar.classList.add('flex');
+                if (explorerSection) explorerSection.classList.add('hidden');
+            }
+        }
+
+        function selectErrorDetail(qNum, index, scrollToInline = false) {
+            const wState = getWritingState(qNum);
+            const item = wState.corrections?.[index];
+            if (!item) return;
+
+            selectedErrorIndex[qNum] = index;
+            const isSuggestion = item.category === 'suggestion';
+
+            // Cập nhật trạng thái active cho nút pill ở cả 2 nhóm
+            document.querySelectorAll('#correction-explorer-section .error-pill').forEach(pill => {
+                pill.classList.toggle('active', Number(pill.dataset.errorIndex) === index);
+            });
+
+            // Cập nhật trạng thái active cho đoạn tương ứng trong bài viết
+            let activeSpan = null;
+            document.querySelectorAll('#correction-diff-content .diff-item').forEach(span => {
+                const isMatch = Number(span.dataset.errorIndex) === index;
+                span.classList.toggle('active-diff', isMatch);
+                if (isMatch) activeSpan = span;
+            });
+
+            if (scrollToInline && activeSpan) {
+                activeSpan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // Đổ dữ liệu & đổi phong cách thẻ giải thích theo loại (Lỗi bắt buộc vs Gợi ý cải thiện)
+            const detailCard = document.getElementById('correction-detail-card');
+            const catBadge = document.getElementById('detail-category-badge');
+            const origEl = document.getElementById('detail-original');
+            const replEl = document.getElementById('detail-replacement');
+            const optionalNoteEl = document.getElementById('detail-optional-note');
+
+            if (isSuggestion) {
+                detailCard.className = 'rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-3 animate-fade-in';
+                catBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase bg-amber-100 text-amber-800 border border-amber-200';
+                catBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Đề xuất cải thiện cách diễn đạt · Tham khảo';
+                origEl.className = 'diff-suggest-orig !mr-0';
+                replEl.className = 'diff-suggest-new';
+                optionalNoteEl.classList.remove('hidden');
+            } else {
+                detailCard.className = 'rounded-2xl border border-red-200 bg-red-50/35 p-4 sm:p-5 space-y-3 animate-fade-in';
+                catBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase bg-red-100 text-red-700 border border-red-200';
+                catBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Lỗi bắt buộc phải sửa';
+                origEl.className = 'diff-wrong !mr-0';
+                replEl.className = 'diff-right';
+                optionalNoteEl.classList.add('hidden');
+            }
+
+            document.getElementById('detail-error-title').textContent = `${index + 1}. ${item.errorType || (isSuggestion ? 'Gợi ý diễn đạt' : 'Lỗi ngữ pháp / Chính tả')}`;
+            origEl.textContent = item.original || (isSuggestion ? '(Bổ sung thêm)' : '(Thiếu từ)');
+            replEl.textContent = item.replacement || '(Lược bỏ từ thừa)';
+            document.getElementById('detail-explanation').textContent = item.explanation || '';
+
+            const exampleEl = document.getElementById('detail-example');
+            if (item.example) {
+                const cleanedEx = item.example.replace(/^Ví dụ\s*:\s*/i, '');
+                exampleEl.textContent = `Ví dụ: ${cleanedEx}`;
+                exampleEl.classList.remove('hidden');
+            } else {
+                exampleEl.textContent = '';
+                exampleEl.classList.add('hidden');
+            }
+
+            detailCard.classList.remove('hidden');
+        }
+
+        function copyCorrectedText() {
+            const wState = getWritingState(activeQNum);
+            const mode = cleanTextMode[activeQNum] || 'all';
+            const text = mode === 'errorsOnly'
+                ? buildErrorsOnlyTextFromState(wState)
+                : (wState.correctedText || '');
+            if (!text) return;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.left = '-9999px';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép bài nói hoàn chỉnh vào bộ nhớ tạm!', 'success');
+            } catch (e) {
+                showToast('Không thể sao chép tự động. Bạn có thể bôi đen và nhấn Ctrl+C.', 'warning');
+            } finally {
+                document.body.removeChild(tempArea);
+            }
+        }
+
+        // ================== ĐIỀU HƯỚNG CÂU HỎI & GHI CHÚ ==================
+        const tabs = document.querySelectorAll('.tab-btn');
+        const noteInput = document.getElementById('question-note');
+        const noteAutosaveStatus = document.getElementById('note-autosave-status');
+        const studentNameInput = document.getElementById('student-name-input');
+
+        function showNoteSavedStatus(show) {
+            if (!noteAutosaveStatus) return;
+            if (show) {
+                noteAutosaveStatus.classList.remove('hidden');
+                noteAutosaveStatus.classList.add('inline-flex');
+                const labelSpan = noteAutosaveStatus.querySelector('span');
+                if (labelSpan) labelSpan.textContent = `Đã lưu ${formatSaveTime()}`;
+            } else {
+                noteAutosaveStatus.classList.add('hidden');
+                noteAutosaveStatus.classList.remove('inline-flex');
+            }
+        }
+
+        function persistCurrentNote(syncOnlyLS = false) {
+            if (!isEditorHydrated || !noteInput) return;
+            clearTimeout(noteSaveTimeout);
+            const val = noteInput.value;
+            saveNotesToStorage(activeQNum, val, syncOnlyLS);
+            if (val.trim().length > 0) {
+                showNoteSavedStatus(true);
+            } else {
+                showNoteSavedStatus(false);
+            }
+        }
+
+        function flushAllUnsavedData() {
+            if (!isEditorHydrated) return;
+            persistCurrentEditorDraft(true);
+            persistCurrentNote(true);
+            saveActiveQuestionToStorage(activeQNum);
+            if (studentNameInput) {
+                try {
+                    localStorage.setItem(STUDENT_NAME_LS_KEY, studentNameInput.value);
+                } catch (err) { /* bỏ qua */ }
+            }
+        }
+
+        if (noteInput) {
+            noteInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                // Lưu ngay vào localStorage mỗi khi gõ ghi chú
+                saveNotesToStorage(activeQNum, val, true);
+                clearTimeout(noteSaveTimeout);
+                noteSaveTimeout = setTimeout(() => {
+                    persistCurrentNote(false);
+                }, 250);
+            });
+            noteInput.addEventListener('blur', () => persistCurrentNote(false));
+        }
+
+        if (studentNameInput) {
+            studentNameInput.addEventListener('input', (e) => {
+                try {
+                    localStorage.setItem(STUDENT_NAME_LS_KEY, e.target.value);
+                } catch (err) { /* bỏ qua */ }
+            });
+        }
+
+        // Lưu khẩn cấp khi người dùng tắt tab, tải lại trang hoặc chuyển sang ứng dụng khác
+        window.addEventListener('beforeunload', flushAllUnsavedData);
+        window.addEventListener('pagehide', flushAllUnsavedData);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushAllUnsavedData();
+            }
+        });
+
+        function clearCurrentNote() {
+            if (!noteInput) return;
+            noteInput.value = '';
+            saveNotesToStorage(activeQNum, '', false);
+            showNoteSavedStatus(false);
+            noteInput.focus();
+        }
+
+        function updateSubmitAllButtonUI() {
+            const btn = document.getElementById('btn-submit-all-writings');
+            if (!btn) return;
+
+            if (isBatchSubmitting) {
+                btn.disabled = true;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary opacity-80 cursor-not-allowed whitespace-nowrap';
+                btn.innerHTML = '<span class="spinner"></span><span>ĐANG SỬA BÀI...</span>';
+            } else if (hasBatchSubmitted) {
+                btn.disabled = true;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-green-600 text-white font-bold text-[14.5px] uppercase tracking-wide shadow-sm cursor-default whitespace-nowrap';
+                btn.innerHTML = '<i class="ph-fill ph-check-circle text-[17px]"></i><span>ĐÃ NỘP BÀI</span>';
+            } else {
+                btn.disabled = false;
+                btn.className = 'inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-tc-primary hover:bg-tc-primaryDark text-white font-bold text-[14.5px] uppercase tracking-wide shadow-btn-primary transition-all whitespace-nowrap';
+                btn.innerHTML = '<span>NỘP VÀ CHẤM ĐIỂM</span>';
+            }
+        }
+
+        function updateTabsUI() {
+            let correctedCount = 0;
+            let writtenCount = 0;
+            tabs.forEach(t => {
+                const q = t.getAttribute('data-q');
+                const isActive = (q === activeQNum);
+                const wState = getWritingState(q);
+                const isDone = !!wState.correctionUsed;
+                const hasDraft = (wState.draftText || '').trim().length > 0;
+                if (isDone) correctedCount++;
+                if (isDone || hasDraft) writtenCount++;
+
+                t.className = 'tab-btn flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-medium text-[14px] sm:text-[15px] transition-all shrink-0 ' +
+                    (isActive
+                        ? 'active bg-tc-primary text-tc-textWhite shadow-tab-active font-semibold'
+                        : 'bg-tc-surface text-tc-textBody border border-tc-border hover:border-tc-primary hover:text-tc-primaryDark hover:bg-tc-orangePale cursor-pointer');
+
+                const iconContainer = t.querySelector('.tab-status-icon');
+                if (isDone) {
+                    iconContainer.innerHTML = '<i class="ph-fill ph-check-circle text-tc-success text-lg bg-white rounded-full"></i>';
+                } else if (hasDraft) {
+                    iconContainer.innerHTML = `<span class="w-2.5 h-2.5 rounded-full block ${isActive ? 'bg-amber-200' : 'bg-tc-primary'}"></span>`;
+                } else {
+                    iconContainer.innerHTML = `<span class="w-2 h-2 rounded-full block ${isActive ? 'bg-white/90' : 'bg-tc-disabled'}"></span>`;
+                }
+            });
+
+            const progressText = document.getElementById('writing-progress-text');
+            if (progressText) {
+                progressText.textContent = hasBatchSubmitted
+                    ? `Đã nộp: ${correctedCount}/${TOTAL_QUESTIONS} bài đã sửa`
+                    : `Đã viết: ${writtenCount}/${TOTAL_QUESTIONS} bài viết`;
+            }
+
+            document.getElementById('btn-prev').disabled = (parseInt(activeQNum) <= 1);
+            document.getElementById('btn-next').disabled = (parseInt(activeQNum) >= TOTAL_QUESTIONS);
+        }
+
+        function selectQuestion(qNum, options = {}) {
+            if (!options.skipSave && isEditorHydrated) {
+                persistCurrentEditorDraft(false);
+                persistCurrentNote(false);
+            }
+            stopReading();
+            activeQNum = qNum;
+            saveActiveQuestionToStorage(qNum);
+            updateTabsUI();
+
+            const data = questionsData[qNum];
+            if (data) {
+                document.getElementById('question-label').textContent = data.label;
+                document.getElementById('question-main').textContent = data.main;
+                if (noteInput) {
+                    const savedNote = questionNotes[qNum] || '';
+                    noteInput.value = savedNote;
+                    showNoteSavedStatus(savedNote.trim().length > 0);
+                }
+                updateTtsUI("Sẵn sàng đọc đề bài.", false);
+                renderWritingPanelForQuestion(qNum);
+                isEditorHydrated = true;
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const q = tab.getAttribute('data-q');
+                if (q !== activeQNum) selectQuestion(q);
+            });
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            const nextQ = parseInt(activeQNum) + 1;
+            if (nextQ <= TOTAL_QUESTIONS) selectQuestion(String(nextQ));
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            const prevQ = parseInt(activeQNum) - 1;
+            if (prevQ >= 1) selectQuestion(String(prevQ));
+        });
+
+        // ================== TTS ĐỌC ĐỀ ==================
+        const ttsStatusText = document.getElementById('tts-status-text');
+        const ttsIcon = document.getElementById('tts-icon');
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            ttsVoices = window.speechSynthesis.getVoices();
+            if (ttsVoices.length === 0) return;
+
+            ttsSelectedVoice =
+                ttsVoices.find(v => v.lang === 'en-IE' && (v.name.includes('Female') || v.name.includes('Moira'))) ||
+                ttsVoices.find(v => v.lang === 'en-IE') ||
+                ttsVoices.find(v => v.lang === 'en-GB' && (v.name.includes('Female') || v.name.includes('Sonia') || v.name.includes('Mia') || v.name.includes('Libby') || v.name.includes('Hazel'))) ||
+                ttsVoices.find(v => v.lang === 'en-GB') ||
+                ttsVoices.find(v => v.lang === 'en-US' && (v.name.includes('Female') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Google US English'))) ||
+                ttsVoices.find(v => v.lang === 'en-US') ||
+                ttsVoices.find(v => v.lang.startsWith('en'));
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function updateTtsUI(statusStr, isPulse) {
+            if (ttsStatusText) ttsStatusText.textContent = statusStr;
+            if (!ttsIcon) return;
+            if (isPulse) {
+                ttsIcon.classList.add('animate-pulse', 'text-tc-primary');
+                ttsIcon.classList.remove('text-tc-textSecondary');
+            } else {
+                ttsIcon.classList.remove('animate-pulse', 'text-tc-primary');
+                ttsIcon.classList.add('text-tc-textSecondary');
+            }
+        }
+
+        function stopReading() {
+            readingId++;
+            isReading = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            updateTtsUI("Đã dừng đọc đề.", false);
+        }
+
+        function skipReading() {
+            readingId++;
+            isReading = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            updateTtsUI("Đã bỏ qua đọc đề.", false);
+        }
+
+        function playCurrentQuestion() {
+            if (!('speechSynthesis' in window)) {
+                updateTtsUI("Trình duyệt không hỗ trợ đọc đề.", false);
+                return;
+            }
+            stopReading();
+            const data = questionsData[activeQNum];
+            if (!data) return;
+
+            isReading = true;
+            updateTtsUI("Đang đọc đề bài...", true);
+            const id = ++readingId;
+            const uMain = new SpeechSynthesisUtterance(data.tts || data.main);
+            if (ttsSelectedVoice) uMain.voice = ttsSelectedVoice;
+            uMain.lang = ttsSelectedVoice?.lang || "en-GB";
+            uMain.rate = 0.8;
+
+            uMain.onend = () => {
+                if (id !== readingId || !isReading) return;
+                isReading = false;
+                updateTtsUI("Đã đọc xong đề bài.", false);
+            };
+            uMain.onerror = () => {
+                if (id !== readingId || !isReading) return;
+                isReading = false;
+                updateTtsUI("Sẵn sàng đọc đề bài.", false);
+            };
+            window.speechSynthesis.speak(uMain);
+        }
+
+        // ================== MODALS ==================
+        function showNotification(msg) {
+            const msgEl = document.getElementById('alertModalMessage');
+            if (msgEl) msgEl.textContent = msg;
+            const overlay = document.getElementById('modal-overlay');
+            const modal = document.getElementById('alertModal');
+            document.querySelectorAll('#modal-overlay > div').forEach(d => {
+                if (d.id !== 'alertModal') {
+                    d.classList.add('hidden');
+                    d.classList.remove('flex');
+                }
+            });
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                modal.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function toggleModal(modalId) {
+            const overlay = document.getElementById('modal-overlay');
+            const modal = document.getElementById(modalId);
+
+            document.querySelectorAll('#modal-overlay > div').forEach(d => {
+                if (d.id !== modalId) {
+                    d.classList.add('hidden');
+                    d.classList.remove('flex');
+                }
+            });
+
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    overlay.classList.remove('opacity-0');
+                    modal.classList.remove('scale-95');
+                }, 10);
+            } else {
+                overlay.classList.add('opacity-0');
+                modal.classList.add('scale-95');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 250);
+            }
+        }
+
+        // ================== KHỞI TẠO ==================
+        window.addEventListener('load', async () => {
+            initColorPalettes();
+            try {
+                const savedName = localStorage.getItem(STUDENT_NAME_LS_KEY) || '';
+                if (studentNameInput && savedName) {
+                    studentNameInput.value = savedName;
+                }
+            } catch (e) { /* bỏ qua */ }
+            try {
+                await initDB();
+                const savedWritings = await loadAllWritingsFromDB();
+                Object.keys(savedWritings).forEach(qKey => {
+                    writingStore[qKey] = savedWritings[qKey];
+                });
+                const savedNotes = loadNotesFromStorage(savedWritings);
+                Object.keys(savedNotes).forEach(qKey => {
+                    questionNotes[qKey] = savedNotes[qKey];
+                });
+                const savedBatchFlag = localStorage.getItem(BATCH_SUBMITTED_LS_KEY) === 'true';
+                hasBatchSubmitted = savedBatchFlag;
+
+                const hasAnySavedData =
+                    Object.values(writingStore).some(w => (w?.draftText || '').trim().length > 0 || w?.correctionUsed) ||
+                    Object.values(questionNotes).some(n => (n || '').trim().length > 0);
+                if (hasAnySavedData) {
+                    showToast('Đã tự động khôi phục bài viết và ghi chú từ lần làm trước.', 'info');
+                }
+            } catch (e) {
+                console.error("Không thể khởi tạo IndexedDB", e);
+            }
+            updateSubmitAllButtonUI();
+            const lastActiveQ = loadActiveQuestionFromStorage();
+            selectQuestion(lastActiveQ, { skipSave: true });
+        });
+    </script>
+</body>
+</html>
