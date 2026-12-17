@@ -297,6 +297,46 @@
             font-weight: 600;
             box-shadow: 0 1px 3px rgba(217, 119, 6, 0.16);
         }
+        .error-pill.pill-teacher:hover {
+            border-color: #c084fc;
+            background-color: #faf5ff;
+            color: #6b21a8;
+        }
+        .error-pill.pill-teacher.active {
+            border-color: #9333ea;
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(147, 51, 234, 0.18);
+        }
+
+        /* Kiểu hiển thị cho phần Giáo viên sửa / đề xuất (màu tùy chỉnh) */
+        .diff-teacher-orig {
+            text-decoration: line-through;
+            text-decoration-thickness: 1.85px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-right: 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .diff-teacher-orig.is-teacher-suggestion {
+            text-decoration: none;
+            border-bottom: 1.5px dashed currentColor;
+        }
+        .diff-teacher-new {
+            font-weight: 700;
+            border-bottom: 2px solid currentColor;
+            padding: 2px 7px;
+            border-radius: 6px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        #correction-diff-content.suggest-mode-active {
+            cursor: text;
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
@@ -556,6 +596,97 @@ Which option do you think is the best? Why?</p>
 
                 <!-- KHU VỰC HIỂN THỊ KẾT QUẢ ĐÃ SỬA -->
                 <div id="correction-result-wrapper" class="hidden flex-1 flex-col gap-4">
+                    <!-- THANH CÔNG CỤ CHẾ ĐỘ ĐỀ XUẤT CỦA GIÁO VIÊN (CHỈ HIỆN KHI XEM BÀI NỘP) -->
+                    <div id="teacher-suggest-toolbar" class="hidden flex-col gap-2.5 p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/60">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <!-- Nút bật/tắt Chế độ Đề xuất (Google Docs style) -->
+                                <button
+                                    id="btn-teacher-suggest-toggle"
+                                    type="button"
+                                    onclick="toggleTeacherSuggestMode()"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13.5px] font-bold bg-[#d3e3fd] text-[#0b57d0] border border-[#a8c7fa] hover:brightness-95 transition-all shadow-sm"
+                                    title="Bật/tắt chế độ Đề xuất để bôi đen và sửa trực tiếp trên bài học viên"
+                                >
+                                    <i class="ph-fill ph-chat-teardrop-text text-[17px]"></i>
+                                    <span id="teacher-suggest-toggle-label">Đề xuất: Đang bật</span>
+                                </button>
+
+                                <!-- Chọn màu highlight khi gạch bỏ -->
+                                <div class="relative">
+                                    <button
+                                        id="btn-teacher-strike-color"
+                                        type="button"
+                                        onclick="toggleTeacherColorMenu('strike')"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-tc-border hover:border-indigo-400 rounded-xl text-[12.5px] font-semibold text-tc-textBody transition-all"
+                                        title="Chọn màu highlight khi gạch bỏ từ sai"
+                                    >
+                                        <span id="teacher-strike-preview" class="px-1.5 py-0.5 rounded line-through text-[12px] font-bold" style="background-color:#f3e8ff;color:#7e22ce;">Gạch</span>
+                                        <i class="ph ph-caret-down text-[12px] text-tc-textSecondary"></i>
+                                    </button>
+                                    <div id="teacher-strike-palette" class="hidden absolute left-0 top-full mt-1.5 bg-white border border-tc-border rounded-xl shadow-xl p-3 w-[236px] z-40">
+                                        <div class="text-[11px] font-bold text-tc-textSecondary uppercase mb-2">Màu highlight khi gạch</div>
+                                        <div id="teacher-strike-swatches" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+                                        <label class="flex items-center justify-between gap-2 pt-2 border-t border-tc-borderSoft text-[12px] font-medium text-tc-textBody cursor-pointer">
+                                            <span>Tự chọn màu khác:</span>
+                                            <input type="color" id="teacher-strike-custom" value="#f3e8ff" oninput="selectTeacherCustomColor('strike', this.value)" class="w-7 h-7 rounded cursor-pointer border border-tc-border p-0.5 bg-white">
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Chọn màu highlight khi viết đáp án đúng -->
+                                <div class="relative">
+                                    <button
+                                        id="btn-teacher-replace-color"
+                                        type="button"
+                                        onclick="toggleTeacherColorMenu('replace')"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-tc-border hover:border-indigo-400 rounded-xl text-[12.5px] font-semibold text-tc-textBody transition-all"
+                                        title="Chọn màu highlight khi viết đáp án đúng"
+                                    >
+                                        <span id="teacher-replace-preview" class="px-1.5 py-0.5 rounded text-[12px] font-bold border-b-2" style="background-color:#dbeafe;color:#1d4ed8;border-color:#1d4ed8;">Đáp án</span>
+                                        <i class="ph ph-caret-down text-[12px] text-tc-textSecondary"></i>
+                                    </button>
+                                    <div id="teacher-replace-palette" class="hidden absolute left-0 top-full mt-1.5 bg-white border border-tc-border rounded-xl shadow-xl p-3 w-[236px] z-40">
+                                        <div class="text-[11px] font-bold text-tc-textSecondary uppercase mb-2">Màu highlight đáp án đúng</div>
+                                        <div id="teacher-replace-swatches" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+                                        <label class="flex items-center justify-between gap-2 pt-2 border-t border-tc-borderSoft text-[12px] font-medium text-tc-textBody cursor-pointer">
+                                            <span>Tự chọn màu khác:</span>
+                                            <input type="color" id="teacher-replace-custom" value="#dbeafe" oninput="selectTeacherCustomColor('replace', this.value)" class="w-7 h-7 rounded cursor-pointer border border-tc-border p-0.5 bg-white">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nút sao chép link bài đã chấm & khôi phục -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    id="btn-teacher-reset-edits"
+                                    type="button"
+                                    onclick="resetTeacherEditsToOriginal()"
+                                    class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-tc-border text-[12.5px] font-medium text-tc-textSecondary hover:text-red-600 hover:border-red-300 transition-all"
+                                    title="Hủy các chỉnh sửa trên máy này và quay về bản gốc từ email"
+                                >
+                                    <i class="ph ph-arrow-counter-clockwise text-[14px]"></i>
+                                    Bản gốc
+                                </button>
+                                <button
+                                    id="btn-copy-teacher-link"
+                                    type="button"
+                                    onclick="copyTeacherReviewedLink()"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5b5ce6] hover:bg-[#4a4bd4] text-white text-[13px] font-bold shadow-sm transition-all"
+                                    title="Tạo và sao chép link bài đã chấm (bao gồm sửa lỗi của giáo viên) để gửi lại học viên"
+                                >
+                                    <i class="ph-fill ph-link-simple text-[15px]"></i>
+                                    Sao chép link đã chấm
+                                </button>
+                            </div>
+                        </div>
+                        <p id="teacher-suggest-hint" class="text-[12.5px] text-indigo-900/80 leading-snug flex items-center gap-1.5">
+                            <i class="ph-fill ph-cursor-text text-indigo-600 text-[15px] shrink-0"></i>
+                            <span>Bôi đen bất kỳ từ hoặc cụm từ nào trong bài viết bên dưới để gạch bỏ và viết đáp án đúng, hoặc nhấn vào lỗi có sẵn để chỉnh sửa/xóa.</span>
+                        </p>
+                    </div>
+
                     <!-- Thanh chú thích (Chế độ Xem bài chữa) -->
                     <div id="correction-legend-bar" class="pt-3 border-t border-tc-borderSoft flex flex-col gap-2 text-[13px]">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -565,14 +696,21 @@ Which option do you think is the best? Why?</p>
                                     <span class="diff-wrong !mr-0 !text-[12.5px]">Từ sai</span>
                                     <span class="text-tc-textSecondary">→</span>
                                     <span class="diff-right !text-[12.5px]">Từ đúng</span>
-                                    <span class="text-tc-textSecondary">· Lỗi bắt buộc sửa</span>
+                                    <span class="text-tc-textSecondary">· AI sửa lỗi</span>
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 text-tc-textBody font-medium">
                                     <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
                                     <span class="diff-suggest-orig !mr-0 !text-[12.5px]">Cách viết gốc</span>
                                     <span class="text-tc-textSecondary">→</span>
                                     <span class="diff-suggest-new !text-[12.5px]">Gợi ý hay hơn</span>
-                                    <span class="text-tc-textSecondary">· Tham khảo (không bắt buộc)</span>
+                                    <span class="text-tc-textSecondary">· Tham khảo</span>
+                                </span>
+                                <span id="teacher-legend-item" class="hidden inline-flex items-center gap-1.5 text-tc-textBody font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block shrink-0"></span>
+                                    <span id="legend-teacher-strike" class="diff-teacher-orig !mr-0 !text-[12.5px]" style="background-color:#f3e8ff;color:#7e22ce;">Gạch</span>
+                                    <span class="text-tc-textSecondary">→</span>
+                                    <span id="legend-teacher-replace" class="diff-teacher-new !text-[12.5px]" style="background-color:#dbeafe;color:#1d4ed8;border-color:#1d4ed8;">Đáp án</span>
+                                    <span class="text-tc-textSecondary">· Giáo viên sửa</span>
                                 </span>
                             </div>
                             <span id="correction-count-badge" class="text-tc-textSecondary font-semibold"></span>
@@ -637,6 +775,16 @@ Which option do you think is the best? Why?</p>
                             <div id="suggestion-pills-list" class="flex flex-wrap gap-2"></div>
                         </div>
 
+                        <!-- Nhóm 3: Giáo viên sửa / đề xuất -->
+                        <div id="teacher-group-container" class="hidden flex-col gap-2">
+                            <div class="flex items-center gap-2 text-[13.5px] font-bold text-purple-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>
+                                <span>Giáo viên sửa / đề xuất</span>
+                                <span id="teacher-group-count" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[12px] font-bold">0</span>
+                            </div>
+                            <div id="teacher-pills-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+
                         <!-- Thông báo khi bài không có lỗi sai nào -->
                         <div id="no-error-banner" class="hidden rounded-2xl border border-green-200 bg-green-50/80 p-4 text-[14px] text-green-800 font-medium flex items-center gap-2.5">
                             <i class="ph-fill ph-confetti text-green-600 text-xl shrink-0"></i>
@@ -647,6 +795,16 @@ Which option do you think is the best? Why?</p>
                         <div id="correction-detail-card" class="hidden rounded-2xl border border-[#fde2b8] bg-[#fffaf0] p-4 sm:p-5 space-y-3 animate-fade-in">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span id="detail-category-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase"></span>
+                                <div id="detail-teacher-actions" class="hidden items-center gap-1.5">
+                                    <button type="button" onclick="editSelectedCorrection()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[12.5px] font-semibold transition-all">
+                                        <i class="ph ph-pencil-simple text-[14px]"></i>
+                                        Chỉnh sửa
+                                    </button>
+                                    <button type="button" onclick="deleteSelectedCorrection()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50 text-[12.5px] font-semibold transition-all">
+                                        <i class="ph ph-trash text-[14px]"></i>
+                                        Xóa
+                                    </button>
+                                </div>
                             </div>
                             <h4 id="detail-error-title" class="text-[15.5px] font-bold text-tc-textPrimary"></h4>
                             <div class="flex flex-wrap items-center gap-2 text-[14.5px]">
@@ -756,6 +914,93 @@ Which option do you think is the best? Why?</p>
                 </button>
                 <button type="button" onclick="confirmAndSubmitAllWritings()" class="px-5 py-2.5 rounded-xl bg-tc-primary hover:bg-tc-primaryDark text-white text-[14px] font-bold shadow-btn-primary transition-all">
                     Xác nhận nộp bài
+                </button>
+            </div>
+        </div>
+
+        <!-- Hộp thoại Đề xuất sửa bài của Giáo viên (Google Docs Suggesting Style) -->
+        <div id="teacherSuggestModal" class="bg-tc-surface rounded-2xl shadow-2xl w-[500px] max-w-[94%] transform scale-95 transition-transform hidden flex-col">
+            <div class="p-4 sm:p-5 border-b border-tc-borderSoft flex justify-between items-center bg-indigo-50/60 rounded-t-2xl">
+                <h3 id="teacherSuggestModalTitle" class="font-bold text-[16px] text-indigo-950 flex items-center gap-2">
+                    <i class="ph-fill ph-chat-teardrop-text text-indigo-600 text-xl"></i>
+                    Đề xuất sửa bài của giáo viên
+                </h3>
+                <button type="button" onclick="closeTeacherSuggestModal()" class="text-tc-textSecondary hover:text-tc-textPrimary">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-[14px] max-h-[75vh] overflow-y-auto">
+                <!-- Xem trước trực tiếp màu gạch & đáp án -->
+                <div class="p-3.5 rounded-xl bg-tc-bg border border-tc-borderSoft">
+                    <div class="text-[11.5px] font-bold uppercase tracking-wide text-tc-textSecondary mb-2">Xem trước hiển thị trên bài làm:</div>
+                    <div class="flex flex-wrap items-center gap-2 text-[15px] leading-relaxed">
+                        <span id="ts-preview-orig" class="diff-teacher-orig !mr-0"></span>
+                        <span class="text-tc-textSecondary font-bold">→</span>
+                        <span id="ts-preview-repl" class="diff-teacher-new"></span>
+                    </div>
+                </div>
+
+                <!-- Nhập đáp án đúng -->
+                <div>
+                    <label for="ts-replacement-input" class="block text-[13px] font-bold text-tc-textPrimary mb-1.5">
+                        Đáp án đúng / Nội dung thay thế <span class="font-normal text-tc-textSecondary">(để trống nếu chỉ muốn gạch bỏ)</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="ts-replacement-input"
+                        oninput="updateTeacherModalLivePreview()"
+                        placeholder="Nhập đáp án đúng hoặc cụm từ thay thế..."
+                        class="interactive-orange editor-selectable w-full px-3.5 py-2.5 rounded-xl border border-tc-border bg-white text-[14.5px] font-medium text-tc-textPrimary"
+                    />
+                </div>
+
+                <!-- Chọn màu highlight ngay trong hộp thoại -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl border border-tc-borderSoft bg-tc-bg/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[12px] font-bold text-tc-textBody">Màu highlight khi gạch</span>
+                            <input type="color" id="ts-modal-strike-custom" oninput="setTeacherModalColor('strike', this.value)" class="w-6 h-6 rounded cursor-pointer border border-tc-border bg-white p-0.5" title="Tự chọn màu gạch">
+                        </div>
+                        <div id="ts-modal-strike-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="p-3 rounded-xl border border-tc-borderSoft bg-tc-bg/50">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[12px] font-bold text-tc-textBody">Màu đáp án đúng</span>
+                            <input type="color" id="ts-modal-replace-custom" oninput="setTeacherModalColor('replace', this.value)" class="w-6 h-6 rounded cursor-pointer border border-tc-border bg-white p-0.5" title="Tự chọn màu đáp án">
+                        </div>
+                        <div id="ts-modal-replace-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Phân loại sửa lỗi hay gợi ý -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="ts-cat-error" onclick="setTeacherModalCategory('error')" class="flex-1 py-2 px-3 rounded-xl text-[13px] font-bold border border-purple-400 bg-purple-50 text-purple-800 transition-all">
+                        Gạch lỗi & sửa đáp án
+                    </button>
+                    <button type="button" id="ts-cat-suggestion" onclick="setTeacherModalCategory('suggestion')" class="flex-1 py-2 px-3 rounded-xl text-[13px] font-semibold border border-tc-border bg-white text-tc-textSecondary hover:bg-tc-bg transition-all">
+                        Gợi ý diễn đạt (không gạch)
+                    </button>
+                </div>
+
+                <!-- Ghi chú giải thích -->
+                <div>
+                    <label for="ts-explanation-input" class="block text-[13px] font-bold text-tc-textPrimary mb-1.5">
+                        Nhận xét / Giải thích của giáo viên <span class="font-normal text-tc-textSecondary">(tùy chọn)</span>
+                    </label>
+                    <textarea
+                        id="ts-explanation-input"
+                        rows="2"
+                        placeholder="Ví dụ: Sau động từ 'enjoy' cần dùng V-ing..."
+                        class="interactive-orange editor-selectable w-full px-3.5 py-2 rounded-xl border border-tc-border bg-white text-[14px] text-tc-textPrimary resize-none"
+                    ></textarea>
+                </div>
+            </div>
+            <div class="p-4 border-t border-tc-borderSoft flex flex-wrap items-center justify-end gap-2.5 bg-tc-bg/50 rounded-b-2xl">
+                <button type="button" onclick="closeTeacherSuggestModal()" class="px-4 py-2 rounded-xl bg-white border border-tc-border text-tc-textBody text-[13.5px] font-semibold hover:bg-gray-100 transition-all">
+                    Hủy
+                </button>
+                <button type="button" onclick="applyTeacherSuggestion()" class="px-5 py-2 rounded-xl bg-[#5b5ce6] hover:bg-[#4a4bd4] text-white text-[13.5px] font-bold shadow-sm transition-all">
+                    Áp dụng đề xuất
                 </button>
             </div>
         </div>
@@ -1052,6 +1297,74 @@ Which option do you think is the best? Why?</p>
         let isEditorHydrated = false;
         let noteSaveTimeout = null;
 
+        // ================== TRẠNG THÁI CHẾ ĐỘ ĐỀ XUẤT CỦA GIÁO VIÊN ==================
+        const TEACHER_STRIKE_PRESETS = [
+            { bg: '#f3e8ff', text: '#7e22ce', name: 'Tím nhạt' },
+            { bg: '#fce7f3', text: '#be185d', name: 'Hồng phấn' },
+            { bg: '#fee2e2', text: '#b91c1c', name: 'Đỏ nhạt' },
+            { bg: '#ffedd5', text: '#c2410c', name: 'Cam nhạt' },
+            { bg: '#fef3c7', text: '#92400e', name: 'Vàng ấm' },
+            { bg: '#e0e7ff', text: '#3730a3', name: 'Chàm nhạt' },
+            { bg: '#cffafe', text: '#0e7490', name: 'Xanh lơ' },
+            { bg: '#e2e8f0', text: '#334155', name: 'Xám ghi' }
+        ];
+        const TEACHER_REPLACE_PRESETS = [
+            { bg: '#dbeafe', text: '#1d4ed8', name: 'Xanh dương' },
+            { bg: '#ccfbf1', text: '#0f766e', name: 'Xanh ngọc' },
+            { bg: '#dcfce7', text: '#15803d', name: 'Xanh lá' },
+            { bg: '#ede9fe', text: '#6d28d9', name: 'Tím xanh' },
+            { bg: '#fef9c3', text: '#854d0e', name: 'Vàng tươi' },
+            { bg: '#fce7f3', text: '#9d174d', name: 'Hồng đậm' },
+            { bg: '#ffedd5', text: '#9a3412', name: 'Cam đất' },
+            { bg: '#e0f2fe', text: '#0369a1', name: 'Xanh trời' }
+        ];
+        const TEACHER_COLOR_PREFS_KEY = 'vstep_teacher_color_prefs_v1';
+        let isTeacherSuggestMode = true;
+        let teacherStrikeColor = { bg: '#f3e8ff', text: '#7e22ce' };
+        let teacherReplaceColor = { bg: '#dbeafe', text: '#1d4ed8' };
+        let teacherModalState = null;
+        let reviewUrlFingerprint = '';
+
+        function computeReadableTextColor(hexBg) {
+            const hex = String(hexBg || '#ffffff').replace('#', '');
+            if (hex.length !== 6) return '#1e293b';
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            if (luminance < 0.55) return '#ffffff';
+            // Tạo màu chữ đậm cùng tông từ màu nền sáng
+            const dr = Math.max(0, Math.round(r * 0.42));
+            const dg = Math.max(0, Math.round(g * 0.42));
+            const db = Math.max(0, Math.round(b * 0.42));
+            return `#${dr.toString(16).padStart(2, '0')}${dg.toString(16).padStart(2, '0')}${db.toString(16).padStart(2, '0')}`;
+        }
+
+        function loadTeacherColorPrefs() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(TEACHER_COLOR_PREFS_KEY) || 'null');
+                if (raw?.strike?.bg && raw?.strike?.text) teacherStrikeColor = raw.strike;
+                if (raw?.replace?.bg && raw?.replace?.text) teacherReplaceColor = raw.replace;
+            } catch (e) { /* bỏ qua */ }
+        }
+
+        function saveTeacherColorPrefs() {
+            try {
+                localStorage.setItem(TEACHER_COLOR_PREFS_KEY, JSON.stringify({
+                    strike: teacherStrikeColor,
+                    replace: teacherReplaceColor
+                }));
+            } catch (e) { /* bỏ qua */ }
+        }
+
+        function simpleHash(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) {
+                h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+            }
+            return Math.abs(h).toString(36);
+        }
+
         function getWritingState(qNum) {
             if (!writingStore[qNum]) {
                 writingStore[qNum] = {
@@ -1145,6 +1458,10 @@ Which option do you think is the best? Why?</p>
             if (!e.target.closest('#rte-color-btn') && !e.target.closest('#text-color-palette') &&
                 !e.target.closest('#rte-highlight-btn') && !e.target.closest('#highlight-color-palette')) {
                 closeAllColorPalettes();
+            }
+            if (!e.target.closest('#btn-teacher-strike-color') && !e.target.closest('#teacher-strike-palette') &&
+                !e.target.closest('#btn-teacher-replace-color') && !e.target.closest('#teacher-replace-palette')) {
+                closeTeacherColorMenus();
             }
         });
 
@@ -1250,7 +1567,6 @@ Which option do you think is the best? Why?</p>
         }
 
         function getEditorPlainText() {
-            // Duyệt cây DOM trực tiếp để giữ đúng số lần xuống dòng thực tế, không tự chèn dòng trống
             const BLOCK_TAGS = new Set([
                 'P', 'DIV', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'TR'
             ]);
@@ -1353,7 +1669,6 @@ Which option do you think is the best? Why?</p>
             if (isReviewMode) return;
             const plain = getEditorPlainText();
             updateWordCountDisplay(countWords(plain));
-            // Lưu tức thì vào localStorage để không mất dữ liệu nếu tắt web đột ngột
             persistCurrentEditorDraft(true);
             clearTimeout(autosaveTimeout);
             autosaveTimeout = setTimeout(() => {
@@ -1436,13 +1751,13 @@ Which option do you think is the best? Why?</p>
                 }
                 if (completedDesc) {
                     completedDesc.textContent = isReviewMode
-                        ? 'Giáo viên có thể nhấn vào từng lỗi bên trên để xem chi tiết giải thích AI đã chấm.'
+                        ? 'Giáo viên có thể bôi đen trực tiếp trên bài để gạch & viết đáp án đúng, hoặc bấm vào lỗi có sẵn để chỉnh sửa.'
                         : 'Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.';
                 }
 
                 updateWordCountDisplay(wState.wordCount || countWords(wState.originalText));
                 autosaveHint.textContent = isReviewMode
-                    ? 'Chế độ xem lại bài nộp của giáo viên'
+                    ? 'Chế độ chấm bài của giáo viên · Chỉnh sửa tự động lưu cục bộ'
                     : 'Bài viết đã được nộp và sửa lỗi xong';
 
                 renderCorrectionResult(qNum);
@@ -1566,7 +1881,6 @@ RULES:
 - Provide clear Vietnamese explanations and natural English examples for all additional items.
 Return valid JSON only.`;
 
-        // Phân chia văn bản gốc thành từng câu có mã định danh S1, S2, ... và vị trí ký tự chính xác
         function splitTextIntoSentences(text) {
             const raw = String(text || '');
             const sentences = [];
@@ -1593,24 +1907,19 @@ Return valid JSON only.`;
             for (let i = 0; i < len; i++) {
                 const ch = raw[i];
 
-                // Ngắt câu tại ký tự xuống dòng
                 if (ch === '\n') {
                     pushSegment(segStart, i);
                     segStart = i + 1;
                     continue;
                 }
 
-                // Ngắt câu tại dấu . ! ?
                 if (ch === '.' || ch === '!' || ch === '?') {
-                    // Bỏ qua dấu chấm thập phân (vd: 3.5)
                     if (ch === '.' && i > 0 && i + 1 < len && /\d/.test(raw[i - 1]) && /\d/.test(raw[i + 1])) {
                         continue;
                     }
-                    // Bỏ qua chuỗi dấu chấm lửng ...
                     if (ch === '.' && i + 1 < len && raw[i + 1] === '.') {
                         continue;
                     }
-                    // Bỏ qua từ viết tắt phổ biến (Mr., Dr., e.g., ...)
                     if (ch === '.') {
                         const beforeDot = raw.slice(Math.max(segStart, i - 10), i);
                         if (abbrevPattern.test(beforeDot)) {
@@ -1618,13 +1927,11 @@ Return valid JSON only.`;
                         }
                     }
 
-                    // Bao gồm dấu ngoặc kép/đơn đóng ngay sau dấu kết câu nếu có
                     let endIdx = i + 1;
                     while (endIdx < len && /["')\]”]/.test(raw[endIdx])) {
                         endIdx++;
                     }
 
-                    // Chỉ kết thúc câu nếu tiếp theo là khoảng trắng, xuống dòng hoặc hết bài
                     if (endIdx >= len || /\s/.test(raw[endIdx])) {
                         pushSegment(segStart, endIdx);
                         segStart = endIdx;
@@ -1637,7 +1944,6 @@ Return valid JSON only.`;
                 pushSegment(segStart, len);
             }
 
-            // Phòng trường hợp văn bản có nội dung nhưng không khớp luật tách
             if (sentences.length === 0 && raw.trim().length > 0) {
                 const trimmed = raw.trim();
                 const startIdx = raw.indexOf(trimmed);
@@ -1672,7 +1978,7 @@ Return valid JSON only.`;
         }
 
         // ================== ĐÓNG GÓI & GỬI BÀI VỀ EMAIL GIÁO VIÊN (GAS + LZ-STRING) ==================
-        function buildCompactSubmissionState(studentName) {
+        function buildCompactSubmissionState(studentName, includeTeacherFlag = false) {
             const items = {};
             for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
                 const q = String(i);
@@ -1687,25 +1993,37 @@ Return valid JSON only.`;
                 if (noteText) entry.n = noteText;
                 if (st.correctionUsed) {
                     entry.u = 1;
-                    entry.c = (Array.isArray(st.corrections) ? st.corrections : []).map(item => ({
-                        s: item.sentenceId || 'S1',
-                        k: item.category === 'suggestion' ? 1 : 0,
-                        o: item.original || '',
-                        r: item.replacement || '',
-                        a: item.startOffset,
-                        b: item.endOffset,
-                        t: item.errorType || '',
-                        e: item.explanation || '',
-                        x: item.example || ''
-                    }));
+                    entry.c = (Array.isArray(st.corrections) ? st.corrections : []).map(item => {
+                        const packed = {
+                            s: item.sentenceId || 'S1',
+                            k: item.category === 'suggestion' ? 1 : 0,
+                            o: item.original || '',
+                            r: item.replacement || '',
+                            a: item.startOffset,
+                            b: item.endOffset,
+                            t: item.errorType || '',
+                            e: item.explanation || '',
+                            x: item.example || ''
+                        };
+                        if (item.author === 'teacher') {
+                            packed.by = 1;
+                            if (item.strikeBg) packed.sb = item.strikeBg;
+                            if (item.strikeText) packed.st = item.strikeText;
+                            if (item.replaceBg) packed.rb = item.replaceBg;
+                            if (item.replaceText) packed.rt = item.replaceText;
+                        }
+                        return packed;
+                    });
                 }
                 items[q] = entry;
             }
-            return {
+            const out = {
                 v: 1,
                 sn: studentName || '',
                 q: items
             };
+            if (includeTeacherFlag) out.tr = 1;
+            return out;
         }
 
         function buildSubmissionScoreSummary() {
@@ -1780,6 +2098,65 @@ Return valid JSON only.`;
         }
 
         // ================== CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN QUA URL?data=... ==================
+        function applyParsedReviewData(parsed) {
+            reviewStudentName = String(parsed.sn || '').trim();
+            let firstSubmittedQ = null;
+
+            for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                const q = String(i);
+                const entry = parsed.q[q];
+                const wState = getWritingState(q);
+
+                if (entry && typeof entry === 'object') {
+                    const origText = String(entry.o || '');
+                    const noteText = String(entry.n || '');
+                    questionNotes[q] = noteText;
+                    wState.note = noteText;
+                    wState.originalText = origText;
+                    wState.draftText = origText;
+                    wState.wordCount = countWords(origText);
+
+                    if (entry.u) {
+                        const rawCorrections = Array.isArray(entry.c) ? entry.c : [];
+                        const restoredCorrections = rawCorrections.map(item => {
+                            const isTeacher = item.by === 1;
+                            const obj = {
+                                sentenceId: item.s || 'S1',
+                                category: item.k === 1 ? 'suggestion' : 'error',
+                                original: String(item.o || ''),
+                                replacement: String(item.r || ''),
+                                startOffset: Number(item.a || 0),
+                                endOffset: Number(item.b || 0),
+                                errorType: String(item.t || (isTeacher ? 'Giáo viên sửa lỗi' : '')),
+                                explanation: String(item.e || ''),
+                                example: String(item.x || ''),
+                                author: isTeacher ? 'teacher' : 'ai'
+                            };
+                            if (isTeacher) {
+                                obj.strikeBg = item.sb || '#f3e8ff';
+                                obj.strikeText = item.st || computeReadableTextColor(obj.strikeBg);
+                                obj.replaceBg = item.rb || '#dbeafe';
+                                obj.replaceText = item.rt || computeReadableTextColor(obj.replaceBg);
+                            }
+                            return obj;
+                        });
+
+                        wState.corrections = restoredCorrections;
+                        rebuildCorrectedTextsFromCorrections(wState);
+                        wState.submitted = true;
+                        wState.correctionUsed = true;
+                        correctionViewMode[q] = 'diff';
+                        cleanTextMode[q] = 'all';
+
+                        if (!firstSubmittedQ) firstSubmittedQ = q;
+                    }
+                } else {
+                    questionNotes[q] = '';
+                }
+            }
+            return firstSubmittedQ;
+        }
+
         function checkUrlForReviewData() {
             const urlParams = new URLSearchParams(window.location.search);
             const compressedData = urlParams.get('data');
@@ -1798,67 +2175,25 @@ Return valid JSON only.`;
                 isReviewMode = true;
                 hasBatchSubmitted = true;
                 hasEmailSent = true;
-                reviewStudentName = String(parsed.sn || '').trim();
+                reviewUrlFingerprint = `vstep_teacher_edits_${simpleHash(compressedData)}`;
 
-                let firstSubmittedQ = null;
-
-                for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
-                    const q = String(i);
-                    const entry = parsed.q[q];
-                    const wState = getWritingState(q);
-
-                    if (entry && typeof entry === 'object') {
-                        const origText = String(entry.o || '');
-                        const noteText = String(entry.n || '');
-                        questionNotes[q] = noteText;
-                        wState.note = noteText;
-                        wState.originalText = origText;
-                        wState.draftText = origText;
-                        wState.wordCount = countWords(origText);
-
-                        if (entry.u) {
-                            const rawCorrections = Array.isArray(entry.c) ? entry.c : [];
-                            const restoredCorrections = rawCorrections.map(item => ({
-                                sentenceId: item.s || 'S1',
-                                category: item.k === 1 ? 'suggestion' : 'error',
-                                original: String(item.o || ''),
-                                replacement: String(item.r || ''),
-                                startOffset: Number(item.a || 0),
-                                endOffset: Number(item.b || 0),
-                                errorType: String(item.t || ''),
-                                explanation: String(item.e || ''),
-                                example: String(item.x || '')
-                            }));
-
-                            // Tái tạo bài hoàn chỉnh & bài chỉ sửa lỗi bắt buộc từ originalText + corrections
-                            let rebuiltAll = '';
-                            let rebuiltErrorsOnly = '';
-                            let pos = 0;
-                            for (const c of restoredCorrections) {
-                                const unchanged = origText.slice(pos, c.startOffset);
-                                rebuiltAll += unchanged + c.replacement;
-                                rebuiltErrorsOnly += unchanged + (c.category === 'error' ? c.replacement : c.original);
-                                pos = c.endOffset;
-                            }
-                            rebuiltAll += origText.slice(pos);
-                            rebuiltErrorsOnly += origText.slice(pos);
-
-                            wState.corrections = restoredCorrections;
-                            wState.correctedText = rebuiltAll;
-                            wState.correctedErrorsOnlyText = rebuiltErrorsOnly;
-                            wState.submitted = true;
-                            wState.correctionUsed = true;
-                            correctionViewMode[q] = 'diff';
-                            cleanTextMode[q] = 'all';
-
-                            if (!firstSubmittedQ) firstSubmittedQ = q;
+                // Kiểm tra xem giáo viên đã có bản chỉnh sửa lưu cục bộ cho đường link này chưa
+                let dataToLoad = parsed;
+                let hasLocalTeacherDraft = false;
+                try {
+                    const localSaved = localStorage.getItem(reviewUrlFingerprint);
+                    if (localSaved) {
+                        const localParsed = JSON.parse(localSaved);
+                        if (localParsed && localParsed.q) {
+                            dataToLoad = localParsed;
+                            hasLocalTeacherDraft = true;
                         }
-                    } else {
-                        questionNotes[q] = '';
                     }
-                }
+                } catch (err) { /* bỏ qua */ }
 
-                // Khóa giao diện & hiển thị thông tin chế độ giáo viên xem lại bài
+                const firstSubmittedQ = applyParsedReviewData(dataToLoad);
+
+                // Khóa phần nhập tên & ghi chú học viên, bật thanh công cụ Đề xuất cho giáo viên
                 if (studentNameInput) {
                     studentNameInput.value = reviewStudentName
                         ? `HỌC VIÊN: ${reviewStudentName}`
@@ -1874,19 +2209,30 @@ Return valid JSON only.`;
 
                 const headerBadge = document.getElementById('header-badge');
                 if (headerBadge) {
-                    headerBadge.textContent = 'CHẾ ĐỘ XEM BÀI · GIÁO VIÊN';
+                    headerBadge.textContent = 'CHẾ ĐỘ GIÁO VIÊN · ĐỀ XUẤT';
                 }
                 const panelHeading = document.getElementById('writing-panel-heading');
                 if (panelHeading) {
                     panelHeading.innerHTML = `<i class="ph-fill ph-exam text-tc-primary text-[20px]"></i> BÀI LÀM CỦA HỌC VIÊN${reviewStudentName ? ` · ${escapeHtml(reviewStudentName.toUpperCase())}` : ''}`;
                 }
 
+                const resetBtn = document.getElementById('btn-teacher-reset-edits');
+                if (resetBtn) {
+                    resetBtn.classList.toggle('hidden', !hasLocalTeacherDraft);
+                    resetBtn.classList.toggle('inline-flex', hasLocalTeacherDraft);
+                }
+
+                loadTeacherColorPrefs();
+                initTeacherColorPickers();
+                updateTeacherSuggestModeUI();
                 updateSubmitAllButtonUI();
                 selectQuestion(firstSubmittedQ || '1', { skipSave: true });
                 showToast(
-                    reviewStudentName
-                        ? `Đang xem bài nộp của học viên: ${reviewStudentName}`
-                        : 'Đang mở ở chế độ xem lại bài nộp của giáo viên.',
+                    hasLocalTeacherDraft
+                        ? `Đã khôi phục bản chấm bài của giáo viên cho học viên ${reviewStudentName || ''}.`
+                        : (reviewStudentName
+                            ? `Đang xem bài nộp của học viên: ${reviewStudentName}. Chế độ Đề xuất đã sẵn sàng!`
+                            : 'Đang mở chế độ chấm bài của giáo viên. Bôi đen chữ để sửa trực tiếp!'),
                     'info'
                 );
                 return true;
@@ -1897,11 +2243,512 @@ Return valid JSON only.`;
             }
         }
 
+        // ================== CHỨC NĂNG ĐỀ XUẤT SỬA BÀI CỦA GIÁO VIÊN (GOOGLE DOCS STYLE) ==================
+        function rebuildCorrectedTextsFromCorrections(wState) {
+            const origText = wState.originalText || '';
+            const corrections = Array.isArray(wState.corrections) ? wState.corrections : [];
+            corrections.sort((a, b) => {
+                if (a.startOffset !== b.startOffset) return a.startOffset - b.startOffset;
+                return (a.endOffset - a.startOffset) - (b.endOffset - b.startOffset);
+            });
+
+            let rebuiltAll = '';
+            let rebuiltErrorsOnly = '';
+            let pos = 0;
+            for (const c of corrections) {
+                const start = Math.max(pos, Math.min(origText.length, c.startOffset));
+                const end = Math.max(start, Math.min(origText.length, c.endOffset));
+                const unchanged = origText.slice(pos, start);
+                rebuiltAll += unchanged + (c.replacement || '');
+                rebuiltErrorsOnly += unchanged + (c.category === 'error' ? (c.replacement || '') : origText.slice(start, end));
+                pos = end;
+            }
+            rebuiltAll += origText.slice(pos);
+            rebuiltErrorsOnly += origText.slice(pos);
+
+            wState.correctedText = rebuiltAll;
+            wState.correctedErrorsOnlyText = rebuiltErrorsOnly;
+        }
+
+        function saveTeacherEditsLocally() {
+            if (!isReviewMode || !reviewUrlFingerprint) return;
+            try {
+                const state = buildCompactSubmissionState(reviewStudentName, true);
+                localStorage.setItem(reviewUrlFingerprint, JSON.stringify(state));
+                const resetBtn = document.getElementById('btn-teacher-reset-edits');
+                if (resetBtn) {
+                    resetBtn.classList.remove('hidden');
+                    resetBtn.classList.add('inline-flex');
+                }
+            } catch (e) {
+                console.warn('Không thể lưu cục bộ bản chấm của giáo viên:', e);
+            }
+        }
+
+        function resetTeacherEditsToOriginal() {
+            if (!isReviewMode || !reviewUrlFingerprint) return;
+            try {
+                localStorage.removeItem(reviewUrlFingerprint);
+            } catch (e) { /* bỏ qua */ }
+            const urlParams = new URLSearchParams(window.location.search);
+            const compressedData = urlParams.get('data');
+            if (!compressedData) return;
+            try {
+                const parsed = JSON.parse(LZString.decompressFromEncodedURIComponent(compressedData));
+                applyParsedReviewData(parsed);
+                const resetBtn = document.getElementById('btn-teacher-reset-edits');
+                if (resetBtn) {
+                    resetBtn.classList.add('hidden');
+                    resetBtn.classList.remove('inline-flex');
+                }
+                renderWritingPanelForQuestion(activeQNum);
+                updateTabsUI();
+                showToast('Đã khôi phục lại bản gốc từ link email.', 'info');
+            } catch (e) {
+                showToast('Không thể khôi phục bản gốc.', 'error');
+            }
+        }
+
+        function initTeacherColorPickers() {
+            const strikeWrap = document.getElementById('teacher-strike-swatches');
+            const replaceWrap = document.getElementById('teacher-replace-swatches');
+            if (strikeWrap) {
+                strikeWrap.innerHTML = TEACHER_STRIKE_PRESETS.map(p => `
+                    <button type="button" onclick="selectTeacherPresetColor('strike', '${p.bg}', '${p.text}')"
+                        class="h-8 rounded-lg border border-gray-300 text-[11px] font-bold line-through hover:scale-105 transition-transform"
+                        style="background-color:${p.bg};color:${p.text};" title="${p.name}">ab</button>
+                `).join('');
+            }
+            if (replaceWrap) {
+                replaceWrap.innerHTML = TEACHER_REPLACE_PRESETS.map(p => `
+                    <button type="button" onclick="selectTeacherPresetColor('replace', '${p.bg}', '${p.text}')"
+                        class="h-8 rounded-lg border border-gray-300 text-[11px] font-bold hover:scale-105 transition-transform"
+                        style="background-color:${p.bg};color:${p.text};" title="${p.name}">ab</button>
+                `).join('');
+            }
+            updateTeacherToolbarColorPreviews();
+        }
+
+        function updateTeacherToolbarColorPreviews() {
+            const strikePrev = document.getElementById('teacher-strike-preview');
+            const replacePrev = document.getElementById('teacher-replace-preview');
+            const legendStrike = document.getElementById('legend-teacher-strike');
+            const legendReplace = document.getElementById('legend-teacher-replace');
+            const strikeCustom = document.getElementById('teacher-strike-custom');
+            const replaceCustom = document.getElementById('teacher-replace-custom');
+
+            if (strikePrev) {
+                strikePrev.style.backgroundColor = teacherStrikeColor.bg;
+                strikePrev.style.color = teacherStrikeColor.text;
+            }
+            if (replacePrev) {
+                replacePrev.style.backgroundColor = teacherReplaceColor.bg;
+                replacePrev.style.color = teacherReplaceColor.text;
+                replacePrev.style.borderColor = teacherReplaceColor.text;
+            }
+            if (legendStrike) {
+                legendStrike.style.backgroundColor = teacherStrikeColor.bg;
+                legendStrike.style.color = teacherStrikeColor.text;
+            }
+            if (legendReplace) {
+                legendReplace.style.backgroundColor = teacherReplaceColor.bg;
+                legendReplace.style.color = teacherReplaceColor.text;
+                legendReplace.style.borderColor = teacherReplaceColor.text;
+            }
+            if (strikeCustom) strikeCustom.value = teacherStrikeColor.bg;
+            if (replaceCustom) replaceCustom.value = teacherReplaceColor.bg;
+        }
+
+        function closeTeacherColorMenus() {
+            const s = document.getElementById('teacher-strike-palette');
+            const r = document.getElementById('teacher-replace-palette');
+            if (s) s.classList.add('hidden');
+            if (r) r.classList.add('hidden');
+        }
+
+        function toggleTeacherColorMenu(which) {
+            const target = document.getElementById(which === 'strike' ? 'teacher-strike-palette' : 'teacher-replace-palette');
+            const other = document.getElementById(which === 'strike' ? 'teacher-replace-palette' : 'teacher-strike-palette');
+            if (other) other.classList.add('hidden');
+            if (target) target.classList.toggle('hidden');
+        }
+
+        function selectTeacherPresetColor(which, bg, text) {
+            if (which === 'strike') teacherStrikeColor = { bg, text };
+            else teacherReplaceColor = { bg, text };
+            saveTeacherColorPrefs();
+            updateTeacherToolbarColorPreviews();
+            closeTeacherColorMenus();
+        }
+
+        function selectTeacherCustomColor(which, bg) {
+            const text = computeReadableTextColor(bg);
+            if (which === 'strike') teacherStrikeColor = { bg, text };
+            else teacherReplaceColor = { bg, text };
+            saveTeacherColorPrefs();
+            updateTeacherToolbarColorPreviews();
+        }
+
+        function toggleTeacherSuggestMode() {
+            if (!isReviewMode) return;
+            isTeacherSuggestMode = !isTeacherSuggestMode;
+            updateTeacherSuggestModeUI();
+        }
+
+        function updateTeacherSuggestModeUI() {
+            const btn = document.getElementById('btn-teacher-suggest-toggle');
+            const label = document.getElementById('teacher-suggest-toggle-label');
+            const hint = document.getElementById('teacher-suggest-hint');
+            const diffEl = document.getElementById('correction-diff-content');
+
+            if (btn && label) {
+                if (isTeacherSuggestMode) {
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13.5px] font-bold bg-[#d3e3fd] text-[#0b57d0] border border-[#a8c7fa] hover:brightness-95 transition-all shadow-sm';
+                    label.textContent = 'Đề xuất: Đang bật';
+                } else {
+                    btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13.5px] font-semibold bg-white text-tc-textBody border border-tc-border hover:bg-gray-50 transition-all';
+                    label.textContent = 'Đề xuất: Đang tắt';
+                }
+            }
+            if (hint) {
+                hint.classList.toggle('hidden', !isTeacherSuggestMode);
+            }
+            if (diffEl) {
+                diffEl.classList.toggle('suggest-mode-active', isReviewMode && isTeacherSuggestMode);
+            }
+        }
+
+        function resolveDomPointToOriginalOffset(node, offset) {
+            let el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+            if (!el) return null;
+            const seg = el.closest('.orig-text-segment');
+            if (!seg) return null;
+            const baseStart = Number(seg.dataset.start);
+            if (Number.isNaN(baseStart)) return null;
+            if (node.nodeType === Node.TEXT_NODE) {
+                return baseStart + offset;
+            }
+            return baseStart;
+        }
+
+        function handleDiffSelectionForTeacher() {
+            if (!isReviewMode || !isTeacherSuggestMode) return;
+            if ((correctionViewMode[activeQNum] || 'diff') !== 'diff') return;
+
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+            const diffContainer = document.getElementById('correction-diff-content');
+            const range = sel.getRangeAt(0);
+            if (!diffContainer || !diffContainer.contains(range.commonAncestorContainer)) return;
+
+            // Kiểm tra xem vùng chọn có chạm vào lỗi đã có sẵn không
+            const startEl = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+            const endEl = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+            if (startEl?.closest('.diff-item') || endEl?.closest('.diff-item')) {
+                showToast('Vùng chọn chạm vào lỗi có sẵn. Hãy nhấn trực tiếp vào lỗi đó rồi bấm "Chỉnh sửa".', 'warning');
+                sel.removeAllRanges();
+                return;
+            }
+
+            const startOffset = resolveDomPointToOriginalOffset(range.startContainer, range.startOffset);
+            const endOffset = resolveDomPointToOriginalOffset(range.endContainer, range.endOffset);
+            if (startOffset === null || endOffset === null) return;
+
+            const wState = getWritingState(activeQNum);
+            const origText = wState.originalText || '';
+            let s = Math.min(startOffset, endOffset);
+            let e = Math.max(startOffset, endOffset);
+
+            // Cắt bớt khoảng trắng thừa hai đầu vùng chọn
+            while (s < e && /\s/.test(origText[s])) s++;
+            while (e > s && /\s/.test(origText[e - 1])) e--;
+            if (e <= s) return;
+
+            // Kiểm tra chồng lấn với bất kỳ lỗi nào đang tồn tại
+            const overlapsExisting = (wState.corrections || []).some(c => s < c.endOffset && e > c.startOffset);
+            if (overlapsExisting) {
+                showToast('Vùng chọn chứa lỗi đã sửa sẵn. Hãy nhấn trực tiếp vào lỗi đó để chỉnh sửa hoặc xóa.', 'warning');
+                sel.removeAllRanges();
+                return;
+            }
+
+            sel.removeAllRanges();
+            openTeacherSuggestModal({
+                mode: 'create',
+                qNum: activeQNum,
+                startOffset: s,
+                endOffset: e,
+                original: origText.slice(s, e),
+                replacement: '',
+                explanation: '',
+                category: 'error',
+                strikeBg: teacherStrikeColor.bg,
+                strikeText: teacherStrikeColor.text,
+                replaceBg: teacherReplaceColor.bg,
+                replaceText: teacherReplaceColor.text
+            });
+        }
+
+        function openTeacherSuggestModal(config) {
+            teacherModalState = { ...config };
+
+            const titleEl = document.getElementById('teacherSuggestModalTitle');
+            if (titleEl) {
+                titleEl.innerHTML = config.mode === 'edit'
+                    ? '<i class="ph-fill ph-pencil-simple text-indigo-600 text-xl"></i> Chỉnh sửa mục sửa lỗi'
+                    : '<i class="ph-fill ph-chat-teardrop-text text-indigo-600 text-xl"></i> Đề xuất sửa bài của giáo viên';
+            }
+
+            document.getElementById('ts-replacement-input').value = config.replacement || '';
+            document.getElementById('ts-explanation-input').value = config.explanation || '';
+            document.getElementById('ts-modal-strike-custom').value = config.strikeBg || teacherStrikeColor.bg;
+            document.getElementById('ts-modal-replace-custom').value = config.replaceBg || teacherReplaceColor.bg;
+
+            // Render swatches ngay trong modal
+            document.getElementById('ts-modal-strike-swatches').innerHTML = TEACHER_STRIKE_PRESETS.map(p => `
+                <button type="button" onclick="setTeacherModalColor('strike', '${p.bg}', '${p.text}')"
+                    class="w-7 h-7 rounded-lg border border-gray-300 text-[10px] font-bold line-through hover:scale-110 transition-transform"
+                    style="background-color:${p.bg};color:${p.text};" title="${p.name}">a</button>
+            `).join('');
+
+            document.getElementById('ts-modal-replace-swatches').innerHTML = TEACHER_REPLACE_PRESETS.map(p => `
+                <button type="button" onclick="setTeacherModalColor('replace', '${p.bg}', '${p.text}')"
+                    class="w-7 h-7 rounded-lg border border-gray-300 text-[10px] font-bold hover:scale-110 transition-transform"
+                    style="background-color:${p.bg};color:${p.text};" title="${p.name}">a</button>
+            `).join('');
+
+            setTeacherModalCategory(config.category || 'error');
+            updateTeacherModalLivePreview();
+
+            // Mở modal
+            const overlay = document.getElementById('modal-overlay');
+            const modal = document.getElementById('teacherSuggestModal');
+            document.querySelectorAll('#modal-overlay > div').forEach(d => {
+                if (d.id !== 'teacherSuggestModal') {
+                    d.classList.add('hidden');
+                    d.classList.remove('flex');
+                }
+            });
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                modal.classList.remove('scale-95');
+                const input = document.getElementById('ts-replacement-input');
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }, 15);
+        }
+
+        function closeTeacherSuggestModal() {
+            teacherModalState = null;
+            const overlay = document.getElementById('modal-overlay');
+            const modal = document.getElementById('teacherSuggestModal');
+            overlay.classList.add('opacity-0');
+            modal.classList.add('scale-95');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 220);
+        }
+
+        function setTeacherModalColor(which, bg, text = null) {
+            if (!teacherModalState) return;
+            const resolvedText = text || computeReadableTextColor(bg);
+            if (which === 'strike') {
+                teacherModalState.strikeBg = bg;
+                teacherModalState.strikeText = resolvedText;
+                teacherStrikeColor = { bg, text: resolvedText };
+                document.getElementById('ts-modal-strike-custom').value = bg;
+            } else {
+                teacherModalState.replaceBg = bg;
+                teacherModalState.replaceText = resolvedText;
+                teacherReplaceColor = { bg, text: resolvedText };
+                document.getElementById('ts-modal-replace-custom').value = bg;
+            }
+            saveTeacherColorPrefs();
+            updateTeacherToolbarColorPreviews();
+            updateTeacherModalLivePreview();
+        }
+
+        function setTeacherModalCategory(cat) {
+            if (!teacherModalState) return;
+            teacherModalState.category = cat;
+            const btnErr = document.getElementById('ts-cat-error');
+            const btnSug = document.getElementById('ts-cat-suggestion');
+            if (cat === 'error') {
+                btnErr.className = 'flex-1 py-2 px-3 rounded-xl text-[13px] font-bold border border-purple-400 bg-purple-50 text-purple-800 transition-all';
+                btnSug.className = 'flex-1 py-2 px-3 rounded-xl text-[13px] font-semibold border border-tc-border bg-white text-tc-textSecondary hover:bg-tc-bg transition-all';
+            } else {
+                btnSug.className = 'flex-1 py-2 px-3 rounded-xl text-[13px] font-bold border border-amber-400 bg-amber-50 text-amber-800 transition-all';
+                btnErr.className = 'flex-1 py-2 px-3 rounded-xl text-[13px] font-semibold border border-tc-border bg-white text-tc-textSecondary hover:bg-tc-bg transition-all';
+            }
+            updateTeacherModalLivePreview();
+        }
+
+        function updateTeacherModalLivePreview() {
+            if (!teacherModalState) return;
+            const origEl = document.getElementById('ts-preview-orig');
+            const replEl = document.getElementById('ts-preview-repl');
+            const replVal = document.getElementById('ts-replacement-input').value;
+
+            origEl.textContent = teacherModalState.original || '(Chèn thêm)';
+            origEl.className = teacherModalState.category === 'suggestion'
+                ? 'diff-teacher-orig is-teacher-suggestion !mr-0'
+                : 'diff-teacher-orig !mr-0';
+            origEl.style.backgroundColor = teacherModalState.strikeBg;
+            origEl.style.color = teacherModalState.strikeText;
+
+            replEl.textContent = replVal.trim() ? replVal : '(Gạch bỏ)';
+            replEl.style.backgroundColor = teacherModalState.replaceBg;
+            replEl.style.color = teacherModalState.replaceText;
+            replEl.style.borderColor = teacherModalState.replaceText;
+        }
+
+        function applyTeacherSuggestion() {
+            if (!teacherModalState) return;
+            const { mode, qNum, editIndex, startOffset, endOffset, original, category, strikeBg, strikeText, replaceBg, replaceText } = teacherModalState;
+            const replacement = document.getElementById('ts-replacement-input').value.trim();
+            const explanation = document.getElementById('ts-explanation-input').value.trim();
+
+            if (original === replacement) {
+                showToast('Nội dung thay thế đang giống hệt bản gốc.', 'warning');
+                return;
+            }
+
+            const wState = getWritingState(qNum);
+            if (!Array.isArray(wState.corrections)) wState.corrections = [];
+
+            const newItem = {
+                sentenceId: 'GV',
+                category: category === 'suggestion' ? 'suggestion' : 'error',
+                original: original,
+                replacement: replacement,
+                startOffset: startOffset,
+                endOffset: endOffset,
+                errorType: category === 'suggestion' ? 'Giáo viên gợi ý diễn đạt' : 'Giáo viên sửa lỗi',
+                explanation: explanation || (replacement
+                    ? 'Giáo viên đã đề xuất sửa đoạn này cho bài nói của bạn.'
+                    : 'Giáo viên đã gạch bỏ phần thừa này trong bài viết của bạn.'),
+                example: '',
+                author: 'teacher',
+                strikeBg,
+                strikeText,
+                replaceBg,
+                replaceText
+            };
+
+            let targetOffset = startOffset;
+            if (mode === 'edit' && typeof editIndex === 'number' && wState.corrections[editIndex]) {
+                wState.corrections[editIndex] = {
+                    ...wState.corrections[editIndex],
+                    ...newItem
+                };
+            } else {
+                wState.corrections.push(newItem);
+            }
+
+            rebuildCorrectedTextsFromCorrections(wState);
+            const newIdx = wState.corrections.findIndex(c => c.startOffset === targetOffset && c.endOffset === endOffset);
+            if (newIdx >= 0) selectedErrorIndex[qNum] = newIdx;
+
+            saveTeacherEditsLocally();
+            closeTeacherSuggestModal();
+            renderCorrectionResult(qNum);
+            showToast(mode === 'edit' ? 'Đã cập nhật mục sửa lỗi!' : 'Đã thêm đề xuất sửa bài của giáo viên!', 'success');
+        }
+
+        function editSelectedCorrection() {
+            if (!isReviewMode) return;
+            const wState = getWritingState(activeQNum);
+            const idx = selectedErrorIndex[activeQNum];
+            const item = wState.corrections?.[idx];
+            if (!item) return;
+
+            openTeacherSuggestModal({
+                mode: 'edit',
+                qNum: activeQNum,
+                editIndex: idx,
+                startOffset: item.startOffset,
+                endOffset: item.endOffset,
+                original: item.original || '',
+                replacement: item.replacement || '',
+                explanation: item.explanation || '',
+                category: item.category || 'error',
+                strikeBg: item.strikeBg || teacherStrikeColor.bg,
+                strikeText: item.strikeText || teacherStrikeColor.text,
+                replaceBg: item.replaceBg || teacherReplaceColor.bg,
+                replaceText: item.replaceText || teacherReplaceColor.text
+            });
+        }
+
+        function deleteSelectedCorrection() {
+            if (!isReviewMode) return;
+            const wState = getWritingState(activeQNum);
+            const idx = selectedErrorIndex[activeQNum];
+            if (!Array.isArray(wState.corrections) || idx === undefined || !wState.corrections[idx]) return;
+
+            wState.corrections.splice(idx, 1);
+            rebuildCorrectedTextsFromCorrections(wState);
+            selectedErrorIndex[activeQNum] = wState.corrections.length > 0 ? Math.min(idx, wState.corrections.length - 1) : undefined;
+            saveTeacherEditsLocally();
+            renderCorrectionResult(activeQNum);
+            showToast('Đã xóa mục sửa lỗi này.', 'info');
+        }
+
+        function copyTeacherReviewedLink() {
+            if (!isReviewMode) return;
+            try {
+                const compactState = buildCompactSubmissionState(reviewStudentName, true);
+                const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactState));
+                const baseUrl = window.location.href.split('?')[0];
+                const shareUrl = `${baseUrl}?data=${compressed}`;
+
+                const tempArea = document.createElement('textarea');
+                tempArea.value = shareUrl;
+                tempArea.style.position = 'fixed';
+                tempArea.style.left = '-9999px';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempArea);
+                showToast('Đã sao chép đường link bài đã chấm! Bạn có thể dán gửi lại cho học viên.', 'success');
+            } catch (e) {
+                console.error('Lỗi tạo link chia sẻ:', e);
+                showToast('Không thể sao chép link tự động.', 'error');
+            }
+        }
+
+        // Gắn sự kiện bôi đen trên vùng bài chữa cho giáo viên & phím tắt Enter/Esc trong modal
+        document.getElementById('correction-diff-content')?.addEventListener('mouseup', () => {
+            setTimeout(handleDiffSelectionForTeacher, 10);
+        });
+        document.getElementById('correction-diff-content')?.addEventListener('touchend', () => {
+            setTimeout(handleDiffSelectionForTeacher, 80);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (teacherModalState) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeTeacherSuggestModal();
+                } else if (e.key === 'Enter' && e.target && e.target.id === 'ts-replacement-input') {
+                    e.preventDefault();
+                    applyTeacherSuggestion();
+                }
+            }
+        });
+
         function handleSubmitAllClick() {
             if (isReviewMode) return;
             if (isBatchSubmitting || isSendingEmail) return;
 
-            // Nếu đã sửa AI xong nhưng gửi email lần trước bị lỗi -> cho phép bấm gửi lại email
             if (hasBatchSubmitted && !hasEmailSent) {
                 const studentName = (studentNameInput?.value || '').trim();
                 if (!studentName) {
@@ -2039,7 +2886,6 @@ Return valid JSON only.`;
                 renderWritingPanelForQuestion(activeQNum);
             }
 
-            // Sau khi hoàn tất sửa bài bằng AI -> gửi bài về email giáo viên
             if (hasBatchSubmitted) {
                 await sendSubmissionToTeacherEmail(studentName);
             }
@@ -2224,7 +3070,6 @@ Return valid JSON only.`;
                 throw new Error('Không thể phân tích nội dung bài viết để chấm sửa.');
             }
 
-            // Nếu dùng backend riêng (Google Apps Script / server ngoài)
             if (AI_CORRECTION_API_URL && AI_CORRECTION_API_URL.trim() !== '') {
                 if (typeof onProgress === 'function') onProgress('Đang chấm sửa 2 lượt qua máy chủ...');
                 const response = await fetchWithBackoff(AI_CORRECTION_API_URL, {
@@ -2251,7 +3096,6 @@ Return valid JSON only.`;
                 return validateAndNormalizeCorrectionResult(studentText, payloadData, sentences);
             }
 
-            // ===== LƯỢT 1: PRIMARY CORRECTION (RÀ SOÁT TỪNG CÂU) =====
             if (typeof onProgress === 'function') onProgress('Lượt 1/2: Rà soát chi tiết từng câu...');
             const numberedSentencesText = formatSentencesForPrompt(sentences);
             const pass1Query = `VSTEP Speaking Prompt:\n${prompt}\n\nTotal sentences to inspect: ${sentences.length} (${sentences[0].sentenceId} to ${sentences[sentences.length - 1].sentenceId}).\n\nNumbered Student Sentences:\n${numberedSentencesText}\n\nFull Original Student Response:\n"""\n${studentText}\n"""\n\nInspect EVERY sentence from ${sentences[0].sentenceId} to ${sentences[sentences.length - 1].sentenceId} in order. Do NOT skip any sentence, especially the last sentences. Return valid JSON matching the schema.`;
@@ -2262,7 +3106,6 @@ Return valid JSON only.`;
                 responseSchema: PASS1_RESPONSE_SCHEMA
             });
 
-            // Kiểm tra độ phủ từng câu của Lượt 1; nếu thiếu câu thì yêu cầu rà soát lại 1 lần
             let missingPass1 = getMissingSentenceIds(sentences, pass1Raw?.sentenceReviews, 'checked');
             if (missingPass1.length > 0) {
                 if (typeof onProgress === 'function') onProgress(`Lượt 1/2: Đang bổ sung rà soát ${missingPass1.join(', ')}...`);
@@ -2278,10 +3121,8 @@ Return valid JSON only.`;
                 }
             }
 
-            // Chuẩn hóa kết quả Lượt 1 (hợp nhất từ cả sentenceReviews và corrections)
             const pass1Normalized = validateAndNormalizeCorrectionResult(studentText, pass1Raw, sentences, { requireAllSentences: true });
 
-            // ===== LƯỢT 2: INDEPENDENT VERIFICATION =====
             if (typeof onProgress === 'function') onProgress('Lượt 2/2: Kiểm tra độc lập & đối chiếu lỗi sót...');
             const pass1SummaryList = pass1Normalized.corrections.map((c, idx) => ({
                 index: idx,
@@ -2300,7 +3141,6 @@ Return valid JSON only.`;
                 responseSchema: PASS2_RESPONSE_SCHEMA
             });
 
-            // Kiểm tra độ phủ từng câu của Lượt 2
             let missingPass2 = getMissingSentenceIds(sentences, pass2Raw?.sentenceVerifications, 'verified');
             if (missingPass2.length > 0) {
                 if (typeof onProgress === 'function') onProgress(`Lượt 2/2: Đang xác minh nốt ${missingPass2.join(', ')}...`);
@@ -2316,7 +3156,6 @@ Return valid JSON only.`;
                 }
             }
 
-            // ===== HỢP NHẤT & ĐỐI CHIẾU KẾT QUẢ 2 LƯỢT =====
             if (typeof onProgress === 'function') onProgress('Đang hợp nhất & kiểm tra nhất quán kết quả...');
             return mergeDoublePassResults(studentText, sentences, pass1Normalized, pass2Raw);
         }
@@ -2338,7 +3177,6 @@ Return valid JSON only.`;
             return positions;
         }
 
-        // Xác định vị trí lỗi chính xác dựa trên nội dung gốc, mã câu và ngữ cảnh xung quanh (không âm thầm bỏ lỗi khi offset lệch)
         function locateCorrectionInOriginalText(originalText, sentences, item, claimedRanges) {
             const orig = String(item.original ?? '');
             const repl = String(item.replacement ?? '');
@@ -2357,7 +3195,6 @@ Return valid JSON only.`;
                 return claimedRanges.some(r => start < r.end && end > r.start);
             }
 
-            // Trường hợp 1: Vị trí startOffset/endOffset khớp tuyệt đối với văn bản gốc
             if (
                 orig.length > 0 &&
                 hintStart >= 0 &&
@@ -2377,7 +3214,6 @@ Return valid JSON only.`;
                 }
             }
 
-            // Trường hợp 2: Lỗi thiếu từ (orig === "") -> định vị bằng contextBefore / contextAfter
             if (orig.length === 0 && repl.length > 0) {
                 const searchScopes = targetSentence
                     ? [{ text: targetSentence.text, baseOffset: targetSentence.startOffset }, { text: originalText, baseOffset: 0 }]
@@ -2420,7 +3256,6 @@ Return valid JSON only.`;
                 return null;
             }
 
-            // Trường hợp 3: Tìm theo nội dung gốc trong đúng câu trước, sau đó mới mở rộng ra toàn bài
             const searchScopes = targetSentence
                 ? [{ text: targetSentence.text, baseOffset: targetSentence.startOffset, isTargetSentence: true }, { text: originalText, baseOffset: 0, isTargetSentence: false }]
                 : [{ text: originalText, baseOffset: 0, isTargetSentence: true }];
@@ -2444,7 +3279,6 @@ Return valid JSON only.`;
                     if (scope.isTargetSentence) score += 100;
                     if (!usedCaseInsensitive) score += 25;
 
-                    // Ưu tiên khớp ranh giới từ (tránh khớp "is" nằm giữa "this")
                     const origStartsWord = isWordChar(orig[0]);
                     const origEndsWord = isWordChar(orig[orig.length - 1]);
                     const leftBoundaryOk = !origStartsWord || !isWordChar(originalText[absStart - 1]);
@@ -2455,7 +3289,6 @@ Return valid JSON only.`;
                         score -= 40;
                     }
 
-                    // So khớp ngữ cảnh trước & sau
                     if (ctxBefore) {
                         const actualBefore = originalText.slice(Math.max(0, absStart - ctxBefore.length - 6), absStart).trim();
                         if (actualBefore.endsWith(ctxBefore)) {
@@ -2473,14 +3306,12 @@ Return valid JSON only.`;
                         }
                     }
 
-                    // Phân biệt chính xác nhiều lỗi giống nhau trong cùng bài: phạt nhẹ nếu vùng này đã có lỗi trước đó
                     if (isAlreadyClaimed(absStart, absEnd)) {
                         score -= 200;
                     } else if (hasOverlapWithClaimed(absStart, absEnd)) {
                         score -= 50;
                     }
 
-                    // Ưu tiên gần với hintStart nếu có
                     if (hintStart >= 0) {
                         const dist = Math.abs(absStart - hintStart);
                         score += Math.max(0, 30 - Math.floor(dist / 10));
@@ -2497,7 +3328,6 @@ Return valid JSON only.`;
                     }
                 }
 
-                // Nếu đã tìm được ứng viên tốt ngay trong đúng câu thì dừng, không cần quét rộng
                 if (scope.isTargetSentence && bestCandidate && bestScore >= 100) {
                     break;
                 }
@@ -2543,14 +3373,12 @@ Return valid JSON only.`;
         }
 
         function resolveOverlapsAndReconstruct(originalText, sentences, rawResolvedItems, pass2VerifiedSet = null) {
-            // Sắp xếp theo vị trí xuất hiện, ưu tiên lỗi bắt buộc (error) trước gợi ý (suggestion)
             const sorted = [...rawResolvedItems].sort((a, b) => {
                 if (a.startOffset !== b.startOffset) return a.startOffset - b.startOffset;
                 if (a.category !== b.category) return a.category === 'error' ? -1 : 1;
                 return (b.endOffset - b.startOffset) - (a.endOffset - a.startOffset);
             });
 
-            // Khử trùng lặp và xử lý vùng chồng lấn
             const finalCorrections = [];
             for (const item of sorted) {
                 const prev = finalCorrections[finalCorrections.length - 1];
@@ -2559,13 +3387,11 @@ Return valid JSON only.`;
                     continue;
                 }
 
-                // Trùng khớp vị trí (cùng một lỗi được phát hiện ở cả 2 lượt hoặc lặp lại)
                 const isExactDuplicate =
                     item.startOffset === prev.startOffset &&
                     item.endOffset === prev.endOffset;
 
                 if (isExactDuplicate) {
-                    // Nếu 1 lượt gắn 'error' và 1 lượt gắn 'suggestion', ưu tiên 'error'
                     if (prev.category !== 'error' && item.category === 'error') {
                         finalCorrections[finalCorrections.length - 1] = {
                             ...item,
@@ -2583,10 +3409,8 @@ Return valid JSON only.`;
                     continue;
                 }
 
-                // Chồng lấn một phần (overlapping spans)
                 const isOverlapping = item.startOffset < prev.endOffset;
                 if (isOverlapping) {
-                    // Nếu lỗi mới là 'error' còn vùng cũ chỉ là 'suggestion', ưu tiên giữ lỗi bắt buộc
                     if (prev.category === 'suggestion' && item.category === 'error') {
                         finalCorrections[finalCorrections.length - 1] = item;
                     }
@@ -2596,7 +3420,6 @@ Return valid JSON only.`;
                 finalCorrections.push(item);
             }
 
-            // Tái tạo văn bản hoàn chỉnh từ toàn bộ danh sách lỗi đã chuẩn hóa
             let rebuiltAll = '';
             let rebuiltErrorsOnly = '';
             let pos = 0;
@@ -2639,7 +3462,6 @@ Return valid JSON only.`;
                 }
             }
 
-            // Gom lỗi từ cả aiResult.sentenceReviews lẫn aiResult.corrections để không bỏ sót lỗi nào
             const rawItems = [];
             if (Array.isArray(aiResult.sentenceReviews)) {
                 aiResult.sentenceReviews.forEach(sr => {
@@ -2705,7 +3527,6 @@ Return valid JSON only.`;
                 });
             }
 
-            // Nếu AI báo có lỗi nhưng không thể định vị bất kỳ lỗi nào -> coi là dữ liệu bất nhất, không âm thầm báo "0 lỗi"
             if (rawItems.length > 0 && resolved.length === 0 && unresolvedCount > 0) {
                 throw new Error('Dữ liệu vị trí lỗi từ AI không khớp với bài gốc. Vui lòng thử nộp lại.');
             }
@@ -2739,7 +3560,6 @@ Return valid JSON only.`;
                     : []
             );
 
-            // 1. Giữ lại các lỗi hợp lệ từ Lượt 1
             const mergedItems = [];
             const claimedRanges = [];
 
@@ -2758,7 +3578,6 @@ Return valid JSON only.`;
                 });
             });
 
-            // 2. Bổ sung các lỗi mới được Lượt 2 phát hiện
             let pass2AddedCount = 0;
             const additionalList = Array.isArray(pass2Raw.additionalCorrections) ? pass2Raw.additionalCorrections : [];
             for (const item of additionalList) {
@@ -2885,6 +3704,11 @@ Return valid JSON only.`;
             const suggestionGroup = document.getElementById('suggestion-group-container');
             const suggestionGroupCount = document.getElementById('suggestion-group-count');
             const suggestionPillsList = document.getElementById('suggestion-pills-list');
+            const teacherGroup = document.getElementById('teacher-group-container');
+            const teacherGroupCount = document.getElementById('teacher-group-count');
+            const teacherPillsList = document.getElementById('teacher-pills-list');
+            const teacherToolbar = document.getElementById('teacher-suggest-toolbar');
+            const teacherLegendItem = document.getElementById('teacher-legend-item');
             const noErrorBanner = document.getElementById('no-error-banner');
             const noErrorBannerText = document.getElementById('no-error-banner-text');
             const detailCard = document.getElementById('correction-detail-card');
@@ -2894,36 +3718,51 @@ Return valid JSON only.`;
             const corrections = Array.isArray(wState.corrections) ? wState.corrections : [];
             const errorItems = [];
             const suggestionItems = [];
+            const teacherItems = [];
 
             corrections.forEach((c, idx) => {
-                const cat = (c.category === 'suggestion') ? 'suggestion' : 'error';
-                if (cat === 'suggestion') {
+                if (c.author === 'teacher') {
+                    teacherItems.push({ item: c, idx });
+                } else if (c.category === 'suggestion') {
                     suggestionItems.push({ item: c, idx });
                 } else {
                     errorItems.push({ item: c, idx });
                 }
             });
 
+            // Hiện thanh công cụ Đề xuất khi giáo viên đang xem bài
+            if (teacherToolbar) {
+                teacherToolbar.classList.toggle('hidden', !isReviewMode);
+                teacherToolbar.classList.toggle('flex', isReviewMode);
+            }
+            if (teacherLegendItem) {
+                const showTeacherLegend = isReviewMode || teacherItems.length > 0;
+                teacherLegendItem.classList.toggle('hidden', !showTeacherLegend);
+                teacherLegendItem.classList.toggle('inline-flex', showTeacherLegend);
+            }
+
             if (subtitleEl) {
                 if (corrections.length === 0) {
                     subtitleEl.textContent = 'Kết quả chữa bài · Không phát hiện lỗi sai';
                 } else {
                     const parts = [];
-                    parts.push(`${errorItems.length} lỗi bắt buộc sửa`);
-                    parts.push(`${suggestionItems.length} gợi ý diễn đạt`);
+                    parts.push(`${errorItems.length} lỗi AI sửa`);
+                    if (suggestionItems.length > 0) parts.push(`${suggestionItems.length} gợi ý diễn đạt`);
+                    if (teacherItems.length > 0) parts.push(`${teacherItems.length} giáo viên sửa`);
                     subtitleEl.textContent = `Kết quả chữa bài · ${parts.join(' · ')}`;
                 }
             }
 
             if (countBadge) {
-                countBadge.textContent = corrections.length === 0
-                    ? '0 lỗi'
-                    : `${errorItems.length} lỗi · ${suggestionItems.length} gợi ý`;
+                const badgeParts = [`${errorItems.length} lỗi`, `${suggestionItems.length} gợi ý`];
+                if (teacherItems.length > 0) badgeParts.push(`${teacherItems.length} GV sửa`);
+                countBadge.textContent = corrections.length === 0 ? '0 lỗi' : badgeParts.join(' · ');
             }
 
             // Hiển thị nút chọn chế độ Bài hoàn chỉnh khi có ít nhất 1 gợi ý diễn đạt
+            const hasAnySuggestion = corrections.some(c => c.category === 'suggestion');
             if (cleanModeToggle) {
-                if (suggestionItems.length > 0) {
+                if (hasAnySuggestion) {
                     cleanModeToggle.classList.remove('hidden');
                     cleanModeToggle.classList.add('inline-flex');
                 } else {
@@ -2933,25 +3772,42 @@ Return valid JSON only.`;
                 }
             }
 
-            // 1. Render bài chữa trực tiếp (Inline Diff phân biệt Lỗi vs Gợi ý)
+            // 1. Render bài chữa trực tiếp (bọc đoạn văn gốc trong span.orig-text-segment để bôi đen lấy vị trí chuẩn xác 100%)
             diffContainer.innerHTML = '';
             let cursor = 0;
 
+            function appendOriginalSegment(startPos, endPos) {
+                if (endPos <= startPos) return;
+                const seg = document.createElement('span');
+                seg.className = 'orig-text-segment';
+                seg.dataset.start = String(startPos);
+                seg.dataset.end = String(endPos);
+                seg.textContent = origText.slice(startPos, endPos);
+                diffContainer.appendChild(seg);
+            }
+
             corrections.forEach((c, idx) => {
+                const isTeacher = c.author === 'teacher';
                 const isSuggestion = c.category === 'suggestion';
 
                 if (c.startOffset > cursor) {
-                    diffContainer.appendChild(document.createTextNode(origText.slice(cursor, c.startOffset)));
+                    appendOriginalSegment(cursor, c.startOffset);
                 }
 
                 const wrapper = document.createElement('span');
-                wrapper.className = isSuggestion ? 'diff-item is-suggestion' : 'diff-item is-error';
+                wrapper.className = isTeacher
+                    ? 'diff-item is-teacher'
+                    : (isSuggestion ? 'diff-item is-suggestion' : 'diff-item is-error');
                 wrapper.dataset.errorIndex = String(idx);
+                wrapper.dataset.start = String(c.startOffset);
+                wrapper.dataset.end = String(c.endOffset);
                 wrapper.setAttribute('role', 'button');
                 wrapper.setAttribute('tabindex', '0');
-                wrapper.title = isSuggestion
-                    ? `[Gợi ý diễn đạt] ${c.errorType}: Nhấn để xem giải thích`
-                    : `[Lỗi bắt buộc sửa] ${c.errorType}: Nhấn để xem giải thích`;
+                wrapper.title = isTeacher
+                    ? `[Giáo viên sửa] ${c.errorType || 'Đề xuất'}: Nhấn để xem hoặc chỉnh sửa`
+                    : (isSuggestion
+                        ? `[Gợi ý diễn đạt] ${c.errorType}: Nhấn để xem giải thích`
+                        : `[Lỗi bắt buộc sửa] ${c.errorType}: Nhấn để xem giải thích`);
                 wrapper.onclick = () => selectErrorDetail(qNum, idx, false);
                 wrapper.onkeydown = (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -2962,13 +3818,26 @@ Return valid JSON only.`;
 
                 if (c.original) {
                     const origSpan = document.createElement('span');
-                    origSpan.className = isSuggestion ? 'diff-suggest-orig' : 'diff-wrong';
+                    if (isTeacher) {
+                        origSpan.className = isSuggestion ? 'diff-teacher-orig is-teacher-suggestion' : 'diff-teacher-orig';
+                        origSpan.style.backgroundColor = c.strikeBg || '#f3e8ff';
+                        origSpan.style.color = c.strikeText || '#7e22ce';
+                    } else {
+                        origSpan.className = isSuggestion ? 'diff-suggest-orig' : 'diff-wrong';
+                    }
                     origSpan.textContent = c.original;
                     wrapper.appendChild(origSpan);
                 }
                 if (c.replacement) {
                     const replSpan = document.createElement('span');
-                    replSpan.className = isSuggestion ? 'diff-suggest-new' : 'diff-right';
+                    if (isTeacher) {
+                        replSpan.className = 'diff-teacher-new';
+                        replSpan.style.backgroundColor = c.replaceBg || '#dbeafe';
+                        replSpan.style.color = c.replaceText || '#1d4ed8';
+                        replSpan.style.borderColor = c.replaceText || '#1d4ed8';
+                    } else {
+                        replSpan.className = isSuggestion ? 'diff-suggest-new' : 'diff-right';
+                    }
                     replSpan.textContent = c.replacement;
                     wrapper.appendChild(replSpan);
                 }
@@ -2978,15 +3847,16 @@ Return valid JSON only.`;
             });
 
             if (cursor < origText.length) {
-                diffContainer.appendChild(document.createTextNode(origText.slice(cursor)));
+                appendOriginalSegment(cursor, origText.length);
             }
 
             // 2. Render Bài hoàn chỉnh
             updateCleanTextDisplay(qNum);
 
-            // 3. Render 2 nhóm nút bên dưới khung bài làm (Lỗi bắt buộc sửa & Gợi ý diễn đạt)
+            // 3. Render 3 nhóm nút bên dưới khung bài làm (Lỗi AI, Gợi ý AI, Giáo viên sửa)
             pillsList.innerHTML = '';
             suggestionPillsList.innerHTML = '';
+            if (teacherPillsList) teacherPillsList.innerHTML = '';
 
             if (errorItems.length > 0) {
                 errorGroup.classList.remove('hidden');
@@ -3028,6 +3898,29 @@ Return valid JSON only.`;
                 suggestionGroup.classList.remove('flex');
             }
 
+            if (teacherGroup && teacherPillsList) {
+                if (teacherItems.length > 0) {
+                    teacherGroup.classList.remove('hidden');
+                    teacherGroup.classList.add('flex');
+                    teacherGroupCount.textContent = String(teacherItems.length);
+                    teacherItems.forEach(({ item: c, idx }) => {
+                        const pill = document.createElement('button');
+                        pill.type = 'button';
+                        pill.className = 'error-pill pill-teacher';
+                        pill.dataset.errorIndex = String(idx);
+                        const origLabel = c.original ? c.original : '(chèn thêm)';
+                        const replLabel = c.replacement ? c.replacement : '(gạch bỏ)';
+                        const dotColor = c.strikeText || '#7e22ce';
+                        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(dotColor)};"></span><span>${escapeHtml(origLabel)} → ${escapeHtml(replLabel)}</span>`;
+                        pill.onclick = () => selectErrorDetail(qNum, idx, true);
+                        teacherPillsList.appendChild(pill);
+                    });
+                } else {
+                    teacherGroup.classList.add('hidden');
+                    teacherGroup.classList.remove('flex');
+                }
+            }
+
             if (corrections.length === 0) {
                 if (noErrorBannerText) {
                     noErrorBannerText.textContent = 'Tuyệt vời! Bài viết tự nhiên và không phát hiện lỗi sai nào cần chỉnh sửa.';
@@ -3035,7 +3928,7 @@ Return valid JSON only.`;
                 noErrorBanner.classList.remove('hidden');
                 detailCard.classList.add('hidden');
             } else {
-                if (errorItems.length === 0 && suggestionItems.length > 0) {
+                if (errorItems.length === 0 && teacherItems.length === 0 && suggestionItems.length > 0) {
                     if (noErrorBannerText) {
                         noErrorBannerText.textContent = 'Không có lỗi sai bắt buộc nào! Bên dưới chỉ có một vài gợi ý diễn đạt tham khảo giúp bài nói tự nhiên hơn.';
                     }
@@ -3044,7 +3937,9 @@ Return valid JSON only.`;
                     noErrorBanner.classList.add('hidden');
                 }
 
-                const defaultIdx = errorItems.length > 0 ? errorItems[0].idx : suggestionItems[0].idx;
+                const defaultIdx = teacherItems.length > 0
+                    ? teacherItems[0].idx
+                    : (errorItems.length > 0 ? errorItems[0].idx : suggestionItems[0].idx);
                 const initialIdx = (typeof selectedErrorIndex[qNum] === 'number' && selectedErrorIndex[qNum] < corrections.length)
                     ? selectedErrorIndex[qNum]
                     : defaultIdx;
@@ -3052,6 +3947,7 @@ Return valid JSON only.`;
             }
 
             setCorrectionView(correctionViewMode[qNum] || 'diff');
+            updateTeacherSuggestModeUI();
         }
 
         function setCorrectionView(viewType) {
@@ -3064,6 +3960,7 @@ Return valid JSON only.`;
             const legendBar = document.getElementById('correction-legend-bar');
             const cleanToolbar = document.getElementById('clean-toolbar-bar');
             const explorerSection = document.getElementById('correction-explorer-section');
+            const teacherToolbar = document.getElementById('teacher-suggest-toolbar');
 
             const activeBtn = 'px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-primary text-white shadow-btn-primary transition-all';
             const inactiveBtn = 'px-5 py-2.5 rounded-xl text-[14.5px] font-bold bg-tc-surfaceMuted text-tc-textBody hover:text-tc-primaryDark hover:bg-tc-orangePale transition-all';
@@ -3077,6 +3974,10 @@ Return valid JSON only.`;
                 cleanToolbar.classList.add('hidden');
                 cleanToolbar.classList.remove('flex');
                 if (explorerSection) explorerSection.classList.remove('hidden');
+                if (teacherToolbar && isReviewMode) {
+                    teacherToolbar.classList.remove('hidden');
+                    teacherToolbar.classList.add('flex');
+                }
             } else {
                 btnClean.className = activeBtn;
                 btnDiff.className = inactiveBtn;
@@ -3086,6 +3987,10 @@ Return valid JSON only.`;
                 cleanToolbar.classList.remove('hidden');
                 cleanToolbar.classList.add('flex');
                 if (explorerSection) explorerSection.classList.add('hidden');
+                if (teacherToolbar) {
+                    teacherToolbar.classList.add('hidden');
+                    teacherToolbar.classList.remove('flex');
+                }
             }
         }
 
@@ -3095,9 +4000,10 @@ Return valid JSON only.`;
             if (!item) return;
 
             selectedErrorIndex[qNum] = index;
+            const isTeacher = item.author === 'teacher';
             const isSuggestion = item.category === 'suggestion';
 
-            // Cập nhật trạng thái active cho nút pill ở cả 2 nhóm
+            // Cập nhật trạng thái active cho nút pill ở cả 3 nhóm
             document.querySelectorAll('#correction-explorer-section .error-pill').forEach(pill => {
                 pill.classList.toggle('active', Number(pill.dataset.errorIndex) === index);
             });
@@ -3114,14 +4020,36 @@ Return valid JSON only.`;
                 activeSpan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
-            // Đổ dữ liệu & đổi phong cách thẻ giải thích theo loại (Lỗi bắt buộc vs Gợi ý cải thiện)
+            // Đổ dữ liệu & đổi phong cách thẻ giải thích theo loại (Giáo viên / Lỗi AI / Gợi ý AI)
             const detailCard = document.getElementById('correction-detail-card');
             const catBadge = document.getElementById('detail-category-badge');
+            const teacherActions = document.getElementById('detail-teacher-actions');
             const origEl = document.getElementById('detail-original');
             const replEl = document.getElementById('detail-replacement');
             const optionalNoteEl = document.getElementById('detail-optional-note');
 
-            if (isSuggestion) {
+            // Reset inline style trước khi áp kiểu
+            origEl.removeAttribute('style');
+            replEl.removeAttribute('style');
+
+            if (teacherActions) {
+                teacherActions.classList.toggle('hidden', !isReviewMode);
+                teacherActions.classList.toggle('inline-flex', isReviewMode);
+            }
+
+            if (isTeacher) {
+                detailCard.className = 'rounded-2xl border border-purple-200 bg-purple-50/45 p-4 sm:p-5 space-y-3 animate-fade-in';
+                catBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase bg-purple-100 text-purple-800 border border-purple-200';
+                catBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-600"></span> ${isSuggestion ? 'Giáo viên gợi ý diễn đạt' : 'Giáo viên sửa lỗi'}`;
+                origEl.className = isSuggestion ? 'diff-teacher-orig is-teacher-suggestion !mr-0' : 'diff-teacher-orig !mr-0';
+                origEl.style.backgroundColor = item.strikeBg || '#f3e8ff';
+                origEl.style.color = item.strikeText || '#7e22ce';
+                replEl.className = 'diff-teacher-new';
+                replEl.style.backgroundColor = item.replaceBg || '#dbeafe';
+                replEl.style.color = item.replaceText || '#1d4ed8';
+                replEl.style.borderColor = item.replaceText || '#1d4ed8';
+                optionalNoteEl.classList.toggle('hidden', !isSuggestion);
+            } else if (isSuggestion) {
                 detailCard.className = 'rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-3 animate-fade-in';
                 catBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-bold tracking-wide uppercase bg-amber-100 text-amber-800 border border-amber-200';
                 catBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Đề xuất cải thiện cách diễn đạt · Tham khảo';
@@ -3137,7 +4065,7 @@ Return valid JSON only.`;
                 optionalNoteEl.classList.add('hidden');
             }
 
-            document.getElementById('detail-error-title').textContent = `${index + 1}. ${item.errorType || (isSuggestion ? 'Gợi ý diễn đạt' : 'Lỗi ngữ pháp / Chính tả')}`;
+            document.getElementById('detail-error-title').textContent = `${index + 1}. ${item.errorType || (isTeacher ? 'Giáo viên sửa lỗi' : (isSuggestion ? 'Gợi ý diễn đạt' : 'Lỗi ngữ pháp / Chính tả'))}`;
             origEl.textContent = item.original || (isSuggestion ? '(Bổ sung thêm)' : '(Thiếu từ)');
             replEl.textContent = item.replacement || '(Lược bỏ từ thừa)';
             document.getElementById('detail-explanation').textContent = item.explanation || '';
@@ -3226,7 +4154,6 @@ Return valid JSON only.`;
             noteInput.addEventListener('input', (e) => {
                 if (isReviewMode) return;
                 const val = e.target.value;
-                // Lưu ngay vào localStorage mỗi khi gõ ghi chú
                 saveNotesToStorage(activeQNum, val, true);
                 clearTimeout(noteSaveTimeout);
                 noteSaveTimeout = setTimeout(() => {
@@ -3245,7 +4172,6 @@ Return valid JSON only.`;
             });
         }
 
-        // Lưu khẩn cấp khi người dùng tắt tab, tải lại trang hoặc chuyển sang ứng dụng khác
         window.addEventListener('beforeunload', flushAllUnsavedData);
         window.addEventListener('pagehide', flushAllUnsavedData);
         document.addEventListener('visibilitychange', () => {
