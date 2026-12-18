@@ -657,33 +657,41 @@ Which option do you think is the best? Why?</p>
                                 </div>
                             </div>
 
-                            <!-- Nút sao chép link bài đã chấm & khôi phục -->
+                            <!-- Trạng thái đồng bộ 2 chiều trực tiếp & khôi phục -->
                             <div class="flex flex-wrap items-center gap-2">
+                                <span
+                                    id="teacher-sync-badge"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] font-semibold"
+                                    title="Mọi chỉnh sửa của giáo viên được tự động đồng bộ trực tiếp sang bài của học viên"
+                                >
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span>Đang đồng bộ trực tiếp</span>
+                                </span>
                                 <button
                                     id="btn-teacher-reset-edits"
                                     type="button"
                                     onclick="resetTeacherEditsToOriginal()"
                                     class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-tc-border text-[12.5px] font-medium text-tc-textSecondary hover:text-red-600 hover:border-red-300 transition-all"
-                                    title="Hủy các chỉnh sửa trên máy này và quay về bản gốc từ email"
+                                    title="Hủy các chỉnh sửa của giáo viên và quay về bản gốc lúc học viên nộp"
                                 >
                                     <i class="ph ph-arrow-counter-clockwise text-[14px]"></i>
                                     Bản gốc
                                 </button>
                                 <button
-                                    id="btn-copy-teacher-link"
+                                    id="btn-copy-shared-link"
                                     type="button"
-                                    onclick="copyTeacherReviewedLink()"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5b5ce6] hover:bg-[#4a4bd4] text-white text-[13px] font-bold shadow-sm transition-all"
-                                    title="Tạo và sao chép link bài đã chấm (bao gồm sửa lỗi của giáo viên) để gửi lại học viên"
+                                    onclick="copySharedDocLink()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-[12.5px] font-semibold transition-all"
+                                    title="Sao chép đường link bài làm chung (tự động đồng bộ 2 chiều)"
                                 >
-                                    <i class="ph-fill ph-link-simple text-[15px]"></i>
-                                    Sao chép link đã chấm
+                                    <i class="ph ph-link-simple text-[15px]"></i>
+                                    Link chung
                                 </button>
                             </div>
                         </div>
                         <p id="teacher-suggest-hint" class="text-[12.5px] text-indigo-900/80 leading-snug flex items-center gap-1.5">
                             <i class="ph-fill ph-cursor-text text-indigo-600 text-[15px] shrink-0"></i>
-                            <span>Bôi đen bất kỳ từ hoặc cụm từ nào trong bài viết bên dưới để gạch bỏ và viết đáp án đúng, hoặc nhấn vào lỗi có sẵn để chỉnh sửa/xóa.</span>
+                            <span>Bôi đen bất kỳ từ hoặc cụm từ nào trong bài viết bên dưới để gạch bỏ và viết đáp án đúng. Mọi chỉnh sửa sẽ <strong>tự động cập nhật trực tiếp</strong> sang bài của học viên (không cần gửi lại link).</span>
                         </p>
                     </div>
 
@@ -830,9 +838,15 @@ Which option do you think is the best? Why?</p>
                     </div>
 
                     <div id="writing-completed-area" class="hidden flex-col items-end text-right">
-                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 text-white font-bold text-[13.5px] uppercase tracking-wide shadow-sm">
-                            <i class="ph-fill ph-check-circle text-[17px]"></i>
-                            <span id="writing-completed-badge-text">ĐÃ SỬA BÀI THÀNH CÔNG</span>
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <span id="student-live-sync-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>Đang đồng bộ trực tiếp với giáo viên</span>
+                            </span>
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-green-600 text-white font-bold text-[13.5px] uppercase tracking-wide shadow-sm">
+                                <i class="ph-fill ph-check-circle text-[17px]"></i>
+                                <span id="writing-completed-badge-text">ĐÃ SỬA BÀI THÀNH CÔNG</span>
+                            </div>
                         </div>
                         <p id="writing-completed-desc" class="text-[12.5px] text-tc-textSecondary mt-1.5">
                             Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.
@@ -1006,6 +1020,113 @@ Which option do you think is the best? Why?</p>
         </div>
     </div>
 
+    <!-- CẦU NỐI ĐỒNG BỘ TRỰC TUYẾN 2 CHIỀU THEO THỜI GIAN THỰC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (err) {
+            console.warn('Không thể đọc cấu hình đồng bộ trực tuyến:', err);
+        }
+
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+        let authReadyPromise = null;
+
+        if (firebaseConfig) {
+            try {
+                fbApp = initializeApp(firebaseConfig);
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+
+                authReadyPromise = (async () => {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+                            currentUser = cred.user;
+                        } else {
+                            const cred = await signInAnonymously(fbAuth);
+                            currentUser = cred.user;
+                        }
+                        return currentUser;
+                    } catch (authErr) {
+                        console.error('Lỗi xác thực đồng bộ trực tuyến:', authErr);
+                        return null;
+                    }
+                })();
+            } catch (initErr) {
+                console.error('Lỗi khởi tạo đồng bộ trực tuyến:', initErr);
+            }
+        }
+
+        async function ensureReady() {
+            if (!fbDb || !authReadyPromise) return null;
+            if (!currentUser) {
+                currentUser = await authReadyPromise;
+            }
+            return currentUser;
+        }
+
+        function getSubmissionDocRef(docId) {
+            return doc(fbDb, 'artifacts', appId, 'public', 'data', 'vstep_submissions', String(docId));
+        }
+
+        window.CloudSyncBridge = {
+            isConfigured() {
+                return !!fbDb;
+            },
+            async saveDocument(docId, payload) {
+                const user = await ensureReady();
+                if (!user || !docId) return false;
+                try {
+                    await setDoc(getSubmissionDocRef(docId), payload, { merge: true });
+                    return true;
+                } catch (err) {
+                    console.error('Lỗi lưu tài liệu đồng bộ:', err);
+                    return false;
+                }
+            },
+            async getDocument(docId) {
+                const user = await ensureReady();
+                if (!user || !docId) return null;
+                try {
+                    const snap = await getDoc(getSubmissionDocRef(docId));
+                    return snap.exists() ? snap.data() : null;
+                } catch (err) {
+                    console.error('Lỗi đọc tài liệu đồng bộ:', err);
+                    return null;
+                }
+            },
+            async subscribeDocument(docId, onData, onError) {
+                const user = await ensureReady();
+                if (!user || !docId) return null;
+                return onSnapshot(
+                    getSubmissionDocRef(docId),
+                    (snap) => {
+                        if (snap.exists() && typeof onData === 'function') {
+                            onData(snap.data());
+                        }
+                    },
+                    (err) => {
+                        console.error('Lỗi lắng nghe đồng bộ trực tuyến:', err);
+                        if (typeof onError === 'function') onError(err);
+                    }
+                );
+            }
+        };
+    </script>
+
     <script>
         // =====================================================================
         // WEB APP URL CỦA GOOGLE APPS SCRIPT ĐỂ GỬI BÀI VỀ EMAIL GIÁO VIÊN
@@ -1104,6 +1225,7 @@ Which option do you think is the best? Why?</p>
         const BATCH_SUBMITTED_LS_KEY = 'vstep_speaking_batch_submitted_v1';
         const EMAIL_SENT_LS_KEY = 'vstep_speaking_email_sent_v1';
         const STUDENT_NAME_LS_KEY = 'vstep_speaking_student_name_v1';
+        const LIVE_DOC_ID_LS_KEY = 'vstep_speaking_live_doc_id_v1';
         let db;
 
         function formatSaveTime(date = new Date()) {
@@ -1324,6 +1446,13 @@ Which option do you think is the best? Why?</p>
         let teacherReplaceColor = { bg: '#dbeafe', text: '#1d4ed8' };
         let teacherModalState = null;
         let reviewUrlFingerprint = '';
+
+        // ================== TRẠNG THÁI ĐỒNG BỘ TRỰC TUYẾN 2 CHIỀU ==================
+        let activeLiveDocId = '';
+        let cloudUnsubscribe = null;
+        let lastAppliedCloudTimestamp = 0;
+        let isLiveSyncConnected = false;
+        let isSharedStudentView = false;
 
         function computeReadableTextColor(hexBg) {
             const hex = String(hexBg || '#ffffff').replace('#', '');
@@ -1751,14 +1880,20 @@ Which option do you think is the best? Why?</p>
                 }
                 if (completedDesc) {
                     completedDesc.textContent = isReviewMode
-                        ? 'Giáo viên có thể bôi đen trực tiếp trên bài để gạch & viết đáp án đúng, hoặc bấm vào lỗi có sẵn để chỉnh sửa.'
-                        : 'Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.';
+                        ? 'Giáo viên có thể bôi đen trực tiếp trên bài để gạch & viết đáp án đúng. Mọi sửa đổi tự động cập nhật ngay sang bài học viên.'
+                        : (isLiveSyncConnected
+                            ? 'Bài viết đã khóa chỉnh sửa. Khi giáo viên chấm hoặc góp ý thêm, kết quả sẽ tự động hiển thị trực tiếp tại đây.'
+                            : 'Bài viết này đã được sửa. Bạn có thể sao chép hoặc mở file Bài nói để luyện tập.');
                 }
 
                 updateWordCountDisplay(wState.wordCount || countWords(wState.originalText));
                 autosaveHint.textContent = isReviewMode
-                    ? 'Chế độ chấm bài của giáo viên · Chỉnh sửa tự động lưu cục bộ'
-                    : 'Bài viết đã được nộp và sửa lỗi xong';
+                    ? (isLiveSyncConnected
+                        ? 'Chế độ giáo viên · Đang đồng bộ trực tiếp 2 chiều với bài của học viên'
+                        : 'Chế độ chấm bài của giáo viên · Chỉnh sửa tự động lưu cục bộ')
+                    : (isLiveSyncConnected
+                        ? 'Bài đã nộp (khóa chỉnh sửa) · Đang nhận cập nhật trực tiếp từ giáo viên'
+                        : 'Bài viết đã được nộp và sửa lỗi xong');
 
                 renderCorrectionResult(qNum);
             } else if (hasBatchSubmitted) {
@@ -2019,6 +2154,7 @@ Return valid JSON only.`;
             }
             const out = {
                 v: 1,
+                id: activeLiveDocId || '',
                 sn: studentName || '',
                 q: items
             };
@@ -2145,8 +2281,8 @@ Return valid JSON only.`;
                         rebuildCorrectedTextsFromCorrections(wState);
                         wState.submitted = true;
                         wState.correctionUsed = true;
-                        correctionViewMode[q] = 'diff';
-                        cleanTextMode[q] = 'all';
+                        if (!correctionViewMode[q]) correctionViewMode[q] = 'diff';
+                        if (!cleanTextMode[q]) cleanTextMode[q] = 'all';
 
                         if (!firstSubmittedQ) firstSubmittedQ = q;
                     }
@@ -2157,9 +2293,226 @@ Return valid JSON only.`;
             return firstSubmittedQ;
         }
 
-        function checkUrlForReviewData() {
+        function setLiveSyncBadgeState(state, customText = '') {
+            const teacherBadge = document.getElementById('teacher-sync-badge');
+            const studentBadge = document.getElementById('student-live-sync-badge');
+
+            if (teacherBadge) {
+                if (state === 'syncing') {
+                    teacherBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-[12.5px] font-semibold';
+                    teacherBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span><span>${escapeHtml(customText || 'Đang đồng bộ...')}</span>`;
+                } else if (state === 'connected') {
+                    teacherBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] font-semibold';
+                    teacherBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${escapeHtml(customText || 'Đã đồng bộ trực tiếp')}</span>`;
+                } else {
+                    teacherBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[12.5px] font-semibold';
+                    teacherBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>${escapeHtml(customText || 'Lưu cục bộ')}</span>`;
+                }
+            }
+
+            if (studentBadge) {
+                if (!isReviewMode && isLiveSyncConnected) {
+                    studentBadge.classList.remove('hidden');
+                    studentBadge.classList.add('inline-flex');
+                    const span = studentBadge.querySelector('span:last-child');
+                    if (span) span.textContent = customText || 'Đang đồng bộ trực tiếp với giáo viên';
+                } else {
+                    studentBadge.classList.add('hidden');
+                    studentBadge.classList.remove('inline-flex');
+                }
+            }
+        }
+
+        async function syncCurrentStateToCloud(editedBy = 'teacher', editedQuestion = null) {
+            if (!activeLiveDocId || !window.CloudSyncBridge?.isConfigured()) {
+                setLiveSyncBadgeState('local', 'Lưu cục bộ');
+                return false;
+            }
+            setLiveSyncBadgeState('syncing', 'Đang cập nhật...');
+            const studentName = reviewStudentName || (studentNameInput?.value || '').trim();
+            const nowTs = Date.now();
+            const payload = {
+                ...buildCompactSubmissionState(studentName, editedBy === 'teacher'),
+                id: activeLiveDocId,
+                updatedAt: nowTs,
+                lastEditedBy: editedBy,
+                lastEditedQuestion: editedQuestion ? String(editedQuestion) : ''
+            };
+            lastAppliedCloudTimestamp = nowTs;
+            const ok = await window.CloudSyncBridge.saveDocument(activeLiveDocId, payload);
+            if (ok) {
+                isLiveSyncConnected = true;
+                setLiveSyncBadgeState('connected', `Đã đồng bộ lúc ${formatSaveTime()}`);
+            } else {
+                setLiveSyncBadgeState('local', 'Chưa thể đồng bộ');
+            }
+            return ok;
+        }
+
+        async function subscribeToLiveDoc(docId, { isTeacher = false } = {}) {
+            if (!docId || !window.CloudSyncBridge?.isConfigured()) {
+                isLiveSyncConnected = false;
+                setLiveSyncBadgeState('local');
+                return false;
+            }
+            if (typeof cloudUnsubscribe === 'function') {
+                cloudUnsubscribe();
+                cloudUnsubscribe = null;
+            }
+            activeLiveDocId = docId;
+
+            const unsub = await window.CloudSyncBridge.subscribeDocument(
+                docId,
+                (cloudData) => {
+                    if (!cloudData || !cloudData.q) return;
+                    isLiveSyncConnected = true;
+                    setLiveSyncBadgeState('connected', isTeacher ? 'Đã đồng bộ trực tiếp' : 'Đang đồng bộ trực tiếp với giáo viên');
+
+                    const incomingTs = Number(cloudData.updatedAt || 0);
+                    if (incomingTs > 0 && incomingTs <= lastAppliedCloudTimestamp) {
+                        return;
+                    }
+                    const hadPreviousSync = lastAppliedCloudTimestamp > 0;
+                    lastAppliedCloudTimestamp = incomingTs || Date.now();
+
+                    applyParsedReviewData(cloudData);
+                    if (!isTeacher) {
+                        // Lưu lại bản mới nhất (kèm sửa lỗi của giáo viên) vào máy học viên
+                        for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                            const q = String(i);
+                            if (writingStore[q]?.correctionUsed) {
+                                saveWritingToDB(q, writingStore[q], true);
+                            }
+                        }
+                    }
+
+                    const hasTeacherCorrections = Object.values(writingStore).some(
+                        w => Array.isArray(w?.corrections) && w.corrections.some(c => c.author === 'teacher')
+                    );
+                    const resetBtn = document.getElementById('btn-teacher-reset-edits');
+                    if (resetBtn && isTeacher) {
+                        resetBtn.classList.toggle('hidden', !hasTeacherCorrections);
+                        resetBtn.classList.toggle('inline-flex', hasTeacherCorrections);
+                    }
+
+                    renderWritingPanelForQuestion(activeQNum);
+                    updateTabsUI();
+
+                    if (hadPreviousSync && cloudData.lastEditedBy === 'teacher' && !isTeacher) {
+                        const qLabel = cloudData.lastEditedQuestion ? ` ở Bài ${cloudData.lastEditedQuestion}` : '';
+                        showToast(`Giáo viên vừa cập nhật sửa lỗi trực tiếp${qLabel}!`, 'info');
+                    }
+                },
+                () => {
+                    isLiveSyncConnected = false;
+                    setLiveSyncBadgeState('local', 'Mất kết nối đồng bộ');
+                }
+            );
+
+            if (unsub) {
+                cloudUnsubscribe = unsub;
+                isLiveSyncConnected = true;
+                setLiveSyncBadgeState('connected', isTeacher ? 'Đã đồng bộ trực tiếp' : 'Đang đồng bộ trực tiếp với giáo viên');
+                return true;
+            }
+            return false;
+        }
+
+        function configureReadOnlyStudentLiveUI(studentName) {
+            isReviewMode = false;
+            isSharedStudentView = true;
+            hasBatchSubmitted = true;
+            hasEmailSent = true;
+
+            if (studentNameInput) {
+                studentNameInput.value = studentName || 'BÀI NỘP CỦA BẠN';
+                studentNameInput.disabled = true;
+            }
+            if (noteInput) {
+                noteInput.readOnly = true;
+                noteInput.placeholder = 'Không có ghi chú cho bài này.';
+            }
+            const clearNoteBtn = document.getElementById('btn-clear-note');
+            if (clearNoteBtn) clearNoteBtn.classList.add('hidden');
+
+            const headerBadge = document.getElementById('header-badge');
+            if (headerBadge) {
+                headerBadge.textContent = 'BÀI ĐÃ NỘP · ĐỒNG BỘ 2 CHIỀU';
+            }
+            const panelHeading = document.getElementById('writing-panel-heading');
+            if (panelHeading) {
+                panelHeading.innerHTML = `<i class="ph-fill ph-check-square-offset text-tc-primary text-[20px]"></i> BÀI LÀM ĐÃ NỘP${studentName ? ` · ${escapeHtml(studentName.toUpperCase())}` : ''}`;
+            }
+        }
+
+        async function checkUrlForReviewData() {
             const urlParams = new URLSearchParams(window.location.search);
             const compressedData = urlParams.get('data');
+            const directDocId = urlParams.get('doc');
+            const roleParam = (urlParams.get('role') || '').toLowerCase();
+
+            // Trường hợp 1: Mở bằng link bài làm chung ?doc=... (dùng chung cho cả 2 người)
+            if (directDocId && !compressedData) {
+                if (!window.CloudSyncBridge?.isConfigured()) {
+                    showToast('Không thể kết nối đồng bộ trực tuyến để mở mã bài này.', 'error');
+                    return false;
+                }
+
+                const cloudData = await window.CloudSyncBridge.getDocument(directDocId);
+                if (!cloudData || !cloudData.q) {
+                    showToast('Không tìm thấy dữ liệu bài nộp cho đường link này.', 'error');
+                    return false;
+                }
+
+                activeLiveDocId = directDocId;
+                lastAppliedCloudTimestamp = Number(cloudData.updatedAt || Date.now());
+                const firstSubmittedQ = applyParsedReviewData(cloudData);
+
+                if (roleParam === 'teacher') {
+                    isReviewMode = true;
+                    hasBatchSubmitted = true;
+                    hasEmailSent = true;
+                    reviewUrlFingerprint = `vstep_teacher_edits_${directDocId}`;
+
+                    if (studentNameInput) {
+                        studentNameInput.value = reviewStudentName
+                            ? `HỌC VIÊN: ${reviewStudentName}`
+                            : 'CHẾ ĐỘ XEM LẠI BÀI CỦA GIÁO VIÊN';
+                        studentNameInput.disabled = true;
+                    }
+                    if (noteInput) {
+                        noteInput.readOnly = true;
+                        noteInput.placeholder = 'Học viên không có ghi chú cho bài này.';
+                    }
+                    const clearNoteBtn = document.getElementById('btn-clear-note');
+                    if (clearNoteBtn) clearNoteBtn.classList.add('hidden');
+
+                    const headerBadge = document.getElementById('header-badge');
+                    if (headerBadge) headerBadge.textContent = 'CHẾ ĐỘ GIÁO VIÊN · ĐỒNG BỘ 2 CHIỀU';
+                    const panelHeading = document.getElementById('writing-panel-heading');
+                    if (panelHeading) {
+                        panelHeading.innerHTML = `<i class="ph-fill ph-exam text-tc-primary text-[20px]"></i> BÀI LÀM CỦA HỌC VIÊN${reviewStudentName ? ` · ${escapeHtml(reviewStudentName.toUpperCase())}` : ''}`;
+                    }
+
+                    loadTeacherColorPrefs();
+                    initTeacherColorPickers();
+                    updateTeacherSuggestModeUI();
+                    updateSubmitAllButtonUI();
+                    await subscribeToLiveDoc(directDocId, { isTeacher: true });
+                    selectQuestion(firstSubmittedQ || '1', { skipSave: true });
+                    showToast(`Đang mở bài của ${reviewStudentName || 'học viên'} ở chế độ đồng bộ trực tiếp 2 chiều.`, 'info');
+                } else {
+                    // Học viên mở link chung -> chỉ xem (không được sửa), tự động thấy mọi sửa đổi của giáo viên
+                    configureReadOnlyStudentLiveUI(reviewStudentName);
+                    updateSubmitAllButtonUI();
+                    await subscribeToLiveDoc(directDocId, { isTeacher: false });
+                    selectQuestion(firstSubmittedQ || '1', { skipSave: true });
+                    showToast('Đang xem bài đã nộp ở chế độ đồng bộ trực tiếp. Mọi sửa lỗi của giáo viên sẽ tự động cập nhật tại đây.', 'info');
+                }
+                return true;
+            }
+
+            // Trường hợp 2: Giáo viên mở từ link trong Email (?data=...)
             if (!compressedData) return false;
 
             try {
@@ -2175,25 +2528,46 @@ Return valid JSON only.`;
                 isReviewMode = true;
                 hasBatchSubmitted = true;
                 hasEmailSent = true;
-                reviewUrlFingerprint = `vstep_teacher_edits_${simpleHash(compressedData)}`;
+                activeLiveDocId = parsed.id || `legacy_${simpleHash(compressedData)}`;
+                reviewUrlFingerprint = `vstep_teacher_edits_${activeLiveDocId}`;
 
-                // Kiểm tra xem giáo viên đã có bản chỉnh sửa lưu cục bộ cho đường link này chưa
                 let dataToLoad = parsed;
                 let hasLocalTeacherDraft = false;
-                try {
-                    const localSaved = localStorage.getItem(reviewUrlFingerprint);
-                    if (localSaved) {
-                        const localParsed = JSON.parse(localSaved);
-                        if (localParsed && localParsed.q) {
-                            dataToLoad = localParsed;
-                            hasLocalTeacherDraft = true;
-                        }
+                let loadedFromCloud = false;
+
+                // Ưu tiên lấy bản mới nhất từ hệ thống đồng bộ trực tuyến nếu đã có
+                if (window.CloudSyncBridge?.isConfigured()) {
+                    const cloudData = await window.CloudSyncBridge.getDocument(activeLiveDocId);
+                    if (cloudData && cloudData.q) {
+                        dataToLoad = cloudData;
+                        lastAppliedCloudTimestamp = Number(cloudData.updatedAt || Date.now());
+                        loadedFromCloud = true;
+                    } else {
+                        // Khởi tạo tài liệu trực tuyến từ dữ liệu email để học viên & giáo viên cùng đồng bộ
+                        await window.CloudSyncBridge.saveDocument(activeLiveDocId, {
+                            ...parsed,
+                            id: activeLiveDocId,
+                            updatedAt: Date.now(),
+                            lastEditedBy: 'student'
+                        });
                     }
-                } catch (err) { /* bỏ qua */ }
+                }
+
+                if (!loadedFromCloud) {
+                    try {
+                        const localSaved = localStorage.getItem(reviewUrlFingerprint);
+                        if (localSaved) {
+                            const localParsed = JSON.parse(localSaved);
+                            if (localParsed && localParsed.q) {
+                                dataToLoad = localParsed;
+                                hasLocalTeacherDraft = true;
+                            }
+                        }
+                    } catch (err) { /* bỏ qua */ }
+                }
 
                 const firstSubmittedQ = applyParsedReviewData(dataToLoad);
 
-                // Khóa phần nhập tên & ghi chú học viên, bật thanh công cụ Đề xuất cho giáo viên
                 if (studentNameInput) {
                     studentNameInput.value = reviewStudentName
                         ? `HỌC VIÊN: ${reviewStudentName}`
@@ -2209,27 +2583,31 @@ Return valid JSON only.`;
 
                 const headerBadge = document.getElementById('header-badge');
                 if (headerBadge) {
-                    headerBadge.textContent = 'CHẾ ĐỘ GIÁO VIÊN · ĐỀ XUẤT';
+                    headerBadge.textContent = 'CHẾ ĐỘ GIÁO VIÊN · ĐỒNG BỘ 2 CHIỀU';
                 }
                 const panelHeading = document.getElementById('writing-panel-heading');
                 if (panelHeading) {
                     panelHeading.innerHTML = `<i class="ph-fill ph-exam text-tc-primary text-[20px]"></i> BÀI LÀM CỦA HỌC VIÊN${reviewStudentName ? ` · ${escapeHtml(reviewStudentName.toUpperCase())}` : ''}`;
                 }
 
+                const hasTeacherEdits = hasLocalTeacherDraft || Object.values(writingStore).some(
+                    w => Array.isArray(w?.corrections) && w.corrections.some(c => c.author === 'teacher')
+                );
                 const resetBtn = document.getElementById('btn-teacher-reset-edits');
                 if (resetBtn) {
-                    resetBtn.classList.toggle('hidden', !hasLocalTeacherDraft);
-                    resetBtn.classList.toggle('inline-flex', hasLocalTeacherDraft);
+                    resetBtn.classList.toggle('hidden', !hasTeacherEdits);
+                    resetBtn.classList.toggle('inline-flex', hasTeacherEdits);
                 }
 
                 loadTeacherColorPrefs();
                 initTeacherColorPickers();
                 updateTeacherSuggestModeUI();
                 updateSubmitAllButtonUI();
+                await subscribeToLiveDoc(activeLiveDocId, { isTeacher: true });
                 selectQuestion(firstSubmittedQ || '1', { skipSave: true });
                 showToast(
-                    hasLocalTeacherDraft
-                        ? `Đã khôi phục bản chấm bài của giáo viên cho học viên ${reviewStudentName || ''}.`
+                    isLiveSyncConnected
+                        ? `Đang chấm bài của ${reviewStudentName || 'học viên'}. Mọi sửa lỗi sẽ tự động cập nhật trực tiếp sang bài học viên!`
                         : (reviewStudentName
                             ? `Đang xem bài nộp của học viên: ${reviewStudentName}. Chế độ Đề xuất đã sẵn sàng!`
                             : 'Đang mở chế độ chấm bài của giáo viên. Bôi đen chữ để sửa trực tiếp!'),
@@ -2286,27 +2664,41 @@ Return valid JSON only.`;
         }
 
         function resetTeacherEditsToOriginal() {
-            if (!isReviewMode || !reviewUrlFingerprint) return;
-            try {
-                localStorage.removeItem(reviewUrlFingerprint);
-            } catch (e) { /* bỏ qua */ }
+            if (!isReviewMode) return;
+            if (reviewUrlFingerprint) {
+                try {
+                    localStorage.removeItem(reviewUrlFingerprint);
+                } catch (e) { /* bỏ qua */ }
+            }
             const urlParams = new URLSearchParams(window.location.search);
             const compressedData = urlParams.get('data');
-            if (!compressedData) return;
-            try {
-                const parsed = JSON.parse(LZString.decompressFromEncodedURIComponent(compressedData));
-                applyParsedReviewData(parsed);
-                const resetBtn = document.getElementById('btn-teacher-reset-edits');
-                if (resetBtn) {
-                    resetBtn.classList.add('hidden');
-                    resetBtn.classList.remove('inline-flex');
+            if (compressedData) {
+                try {
+                    const parsed = JSON.parse(LZString.decompressFromEncodedURIComponent(compressedData));
+                    applyParsedReviewData(parsed);
+                } catch (e) {
+                    showToast('Không thể khôi phục bản gốc.', 'error');
+                    return;
                 }
-                renderWritingPanelForQuestion(activeQNum);
-                updateTabsUI();
-                showToast('Đã khôi phục lại bản gốc từ link email.', 'info');
-            } catch (e) {
-                showToast('Không thể khôi phục bản gốc.', 'error');
+            } else {
+                // Nếu mở trực tiếp qua ?doc=... thì gỡ toàn bộ mục do giáo viên thêm
+                for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+                    const wState = getWritingState(String(i));
+                    if (Array.isArray(wState.corrections)) {
+                        wState.corrections = wState.corrections.filter(c => c.author !== 'teacher');
+                        rebuildCorrectedTextsFromCorrections(wState);
+                    }
+                }
             }
+            const resetBtn = document.getElementById('btn-teacher-reset-edits');
+            if (resetBtn) {
+                resetBtn.classList.add('hidden');
+                resetBtn.classList.remove('inline-flex');
+            }
+            renderWritingPanelForQuestion(activeQNum);
+            updateTabsUI();
+            syncCurrentStateToCloud('teacher', activeQNum);
+            showToast('Đã khôi phục lại bản gốc và đồng bộ trực tiếp.', 'info');
         }
 
         function initTeacherColorPickers() {
@@ -2662,7 +3054,13 @@ Return valid JSON only.`;
             saveTeacherEditsLocally();
             closeTeacherSuggestModal();
             renderCorrectionResult(qNum);
-            showToast(mode === 'edit' ? 'Đã cập nhật mục sửa lỗi!' : 'Đã thêm đề xuất sửa bài của giáo viên!', 'success');
+            syncCurrentStateToCloud('teacher', qNum);
+            showToast(
+                isLiveSyncConnected
+                    ? (mode === 'edit' ? 'Đã cập nhật & đồng bộ trực tiếp sang bài học viên!' : 'Đã thêm đề xuất & đồng bộ trực tiếp sang bài học viên!')
+                    : (mode === 'edit' ? 'Đã cập nhật mục sửa lỗi!' : 'Đã thêm đề xuất sửa bài của giáo viên!'),
+                'success'
+            );
         }
 
         function editSelectedCorrection() {
@@ -2700,16 +3098,23 @@ Return valid JSON only.`;
             selectedErrorIndex[activeQNum] = wState.corrections.length > 0 ? Math.min(idx, wState.corrections.length - 1) : undefined;
             saveTeacherEditsLocally();
             renderCorrectionResult(activeQNum);
-            showToast('Đã xóa mục sửa lỗi này.', 'info');
+            syncCurrentStateToCloud('teacher', activeQNum);
+            showToast(
+                isLiveSyncConnected
+                    ? 'Đã xóa mục sửa lỗi và đồng bộ trực tiếp sang bài học viên.'
+                    : 'Đã xóa mục sửa lỗi này.',
+                'info'
+            );
         }
 
-        function copyTeacherReviewedLink() {
-            if (!isReviewMode) return;
+        function copySharedDocLink() {
+            if (!activeLiveDocId) {
+                showToast('Chưa có mã bài đồng bộ trực tiếp.', 'warning');
+                return;
+            }
             try {
-                const compactState = buildCompactSubmissionState(reviewStudentName, true);
-                const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactState));
                 const baseUrl = window.location.href.split('?')[0];
-                const shareUrl = `${baseUrl}?data=${compressed}`;
+                const shareUrl = `${baseUrl}?doc=${encodeURIComponent(activeLiveDocId)}`;
 
                 const tempArea = document.createElement('textarea');
                 tempArea.value = shareUrl;
@@ -2719,7 +3124,7 @@ Return valid JSON only.`;
                 tempArea.select();
                 document.execCommand('copy');
                 document.body.removeChild(tempArea);
-                showToast('Đã sao chép đường link bài đã chấm! Bạn có thể dán gửi lại cho học viên.', 'success');
+                showToast('Đã sao chép đường link bài làm chung (tự động đồng bộ 2 chiều)!', 'success');
             } catch (e) {
                 console.error('Lỗi tạo link chia sẻ:', e);
                 showToast('Không thể sao chép link tự động.', 'error');
@@ -2871,9 +3276,21 @@ Return valid JSON only.`;
 
                 if (failedQuestions.length === 0 && successCount > 0) {
                     hasBatchSubmitted = true;
+                    if (!activeLiveDocId) {
+                        activeLiveDocId = `sub_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                    }
                     try {
                         localStorage.setItem(BATCH_SUBMITTED_LS_KEY, 'true');
+                        localStorage.setItem(LIVE_DOC_ID_LS_KEY, activeLiveDocId);
                     } catch (e) { /* bỏ qua */ }
+
+                    // Lưu bản nộp lên hệ thống đồng bộ trực tuyến 2 chiều & bật lắng nghe cập nhật từ giáo viên
+                    await syncCurrentStateToCloud('student');
+                    await subscribeToLiveDoc(activeLiveDocId, { isTeacher: false });
+                    try {
+                        const baseUrl = window.location.href.split('?')[0];
+                        window.history.replaceState({}, '', `${baseUrl}?doc=${encodeURIComponent(activeLiveDocId)}`);
+                    } catch (e) { /* bỏ qua nếu môi trường iframe hạn chế history */ }
                 } else if (failedQuestions.length > 0) {
                     const failedList = failedQuestions.map(f => `Bài ${f.qNum}`).join(', ');
                     showNotification(`Có lỗi khi sửa ${failedList}: ${failedQuestions[0].message || 'Không thể kết nối AI'}. Bạn có thể bấm Nộp bài lại để sửa các bài còn thiếu.`);
@@ -4437,8 +4854,8 @@ Return valid JSON only.`;
         window.addEventListener('load', async () => {
             initColorPalettes();
 
-            // Ưu tiên kiểm tra chế độ xem lại bài nộp của giáo viên qua URL?data=...
-            if (checkUrlForReviewData()) {
+            // Ưu tiên kiểm tra chế độ xem lại bài / đồng bộ 2 chiều qua URL (?doc=... hoặc ?data=...)
+            if (await checkUrlForReviewData()) {
                 return;
             }
 
@@ -4460,12 +4877,27 @@ Return valid JSON only.`;
                 });
                 hasBatchSubmitted = localStorage.getItem(BATCH_SUBMITTED_LS_KEY) === 'true';
                 hasEmailSent = localStorage.getItem(EMAIL_SENT_LS_KEY) === 'true';
+                activeLiveDocId = localStorage.getItem(LIVE_DOC_ID_LS_KEY) || '';
+
+                if (hasBatchSubmitted && activeLiveDocId) {
+                    // Tự động kết nối lại phiên đồng bộ trực tuyến để nhận mọi sửa lỗi mới nhất từ giáo viên
+                    await subscribeToLiveDoc(activeLiveDocId, { isTeacher: false });
+                    if (studentNameInput) studentNameInput.disabled = true;
+                    if (noteInput) noteInput.readOnly = true;
+                    const clearNoteBtn = document.getElementById('btn-clear-note');
+                    if (clearNoteBtn) clearNoteBtn.classList.add('hidden');
+                }
 
                 const hasAnySavedData =
                     Object.values(writingStore).some(w => (w?.draftText || '').trim().length > 0 || w?.correctionUsed) ||
                     Object.values(questionNotes).some(n => (n || '').trim().length > 0);
                 if (hasAnySavedData) {
-                    showToast('Đã tự động khôi phục bài viết và ghi chú từ lần làm trước.', 'info');
+                    showToast(
+                        isLiveSyncConnected
+                            ? 'Đã khôi phục bài nộp và kết nối đồng bộ trực tiếp với giáo viên.'
+                            : 'Đã tự động khôi phục bài viết và ghi chú từ lần làm trước.',
+                        'info'
+                    );
                 }
             } catch (e) {
                 console.error("Không thể khởi tạo IndexedDB", e);
